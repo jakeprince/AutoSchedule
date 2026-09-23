@@ -5,11 +5,11 @@ set(wxBUILD_SHARED OFF)
 
 add_subdirectory(wxWidgets)
 
-add_executable(AutoSchedule WIN32 
+add_executable(AutoSchedule WIN32 MACOSX_BUNDLE
 	src/app/app.cpp
 	src/gui/dashboard.cpp
 	src/services/school_api.cpp
 )
 target_include_directories(AutoSchedule PRIVATE src)
 
-target_link_libraries(AutoSchedule PRIVATE wx::core wx::base)
+target_link_libraries(AutoSchedule PRIVATE wx::net wx::core wx::base)
