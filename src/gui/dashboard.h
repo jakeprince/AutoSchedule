@@ -2,6 +2,7 @@
 
 #include <wx/wx.h>
 #include <wx/frame.h>
+#include "../services/school_api.h"
 
 class Dashboard : public wxFrame
 {
@@ -12,6 +13,11 @@ private:
     void OnSettings(wxCommandEvent& event);
     void OnExit(wxCommandEvent& event);
     void OnAbout(wxCommandEvent& event);
+    void OnFetchClicked(wxCommandEvent& event);
+    
+    wxButton* m_fetchButton;
+    wxTextCtrl* m_output;
+    school_api m_banner;
 };
 
 

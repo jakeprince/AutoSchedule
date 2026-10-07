@@ -6,6 +6,29 @@
 // The start of every Banner url
 static const wxString kBase =     "https://bannerxe.appstate.edu/StudentRegistrationSsb/ssb/";
 
+// Finds "NAME=value" inside the Cookie and returns just the value
+static wxString ExtractCookieValue(const wxString& header, const wxString& name)
+{
+    wxString key = name + "=";
+    int start = header.Find(key);
+    if(start == wxNOT_FOUND)
+    {
+        return "";
+    }
+    
+    //Skipping past the name
+    start += key.length();
+    
+    // Value ends at ;
+    size_t end = header.find(';', start);
+    if(end == wxString::npos)
+    {
+        // Or ends at end of string
+        end = header.length();
+    }
+    return header.Mid(start, end - start);
+}
+
 // Constructor
 school_api::school_api()
 {
@@ -37,7 +60,7 @@ void school_api::Send(const wxString& url, Callback onOk, Callback onFail, const
     
     // This returns immediately
     // OnState gets called when something changes
-    m_rer.Start();
+    m_req.Start();
 }
 
 // wxWidgets calls this as the request progresses
@@ -47,6 +70,14 @@ void school_api::OnState(wxWebRequestEvent& evt)
     {
         case wxWebRequest::State_Completed:
         {
+            
+            // Save the cookie header so later steps can read it
+            wxString cookieHeader = evt.GetResponse().GetHeader("Set-Cookie");
+            if(!cookieHeader.empty())
+            {
+                m_setCookie = cookieHeader;
+            }
+            
             //Copy the callback into a local variable
             Callback ok = m_onOk;
             
@@ -63,7 +94,7 @@ void school_api::OnState(wxWebRequestEvent& evt)
         // Network error
         case wxWebRequest::State_Failed:
         // Server asked for login
-        case wxWebRequest::State_Authorized:
+        case wxWebRequest::State_Unauthorized:
         // The request was cancelled
         case wxWebRequest::State_Cancelled:
         {
@@ -103,14 +134,16 @@ void school_api::FetchClasses(const wxString& term, Callback done)
                  // Runs if step 2 was successful
                  [=](bool, const wxString&)
                  {
+                    wxString sessionID = ExtractCookieValue(m_setCookie, "JSESSIONID");
+                    
+                    // Step 3: GET the class data
+                    // Gotta add the session ID
+                    wxString url = kBase + "searchResults/searchResults?uniqueSessionId=" + sessionID + "pageMaxSize=500&txt_term=" + term + "&stateDatepicker=&endDatepicker=&pageOFFset=0&sortColumn=subjectDescription&sortDirection=asc";
                 
-                // Step 3: GET the class data
-                wxString url = kBase + "searchResults/searchResults?pageMaxSize=500&txt_term=" + term + "&stateDatepicker=&endDatepicker=&pageOFFset=0&sortColumn=subjectDescription&sortDirection=asc";
-                
-                // Success and failure both go straight to done
-                // The ok flag tells the GUI which one happened
-                Send(url, done, done);
-            },
+                    // Success and failure both go straight to done
+                    // The ok flag tells the GUI which one happened
+                    Send(url, done, done);
+                },
                  // If step 2 fails, tell the GUI
                  done,
                  // The POST body (non-empty, so it's a POST)

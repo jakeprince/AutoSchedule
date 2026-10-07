@@ -43,7 +43,9 @@ private:
     //Keeps current request alive
     wxWebRequest m_req;
     
+    wxString m_setCookie; 
+    
     // Code ro run wen current request finishes
     Callback m_onOk;
     Callback m_onFail;
-}
+};
