@@ -10,7 +10,7 @@
 
 
 // Use wxEvtHandler because wxWebRequest delivers its results as events
-class school_api : public wxEvtHandler
+class SchoolApi : public wxEvtHandler
 {
 public:
     // Use this when returning info the GUI
@@ -19,11 +19,11 @@ public:
     using Callback = std::function<void(bool ok, const wxString& text)>;
     
     // Sets up event handler
-    school_api();
+    SchoolApi();
     
     // What the GUI calls
     // Returns immediately, done is called later when API steps finish
-    void FetchClasses(const wxString& term, Callback done);
+    void FetchClasses(const wxString& term, const wxString& courseNumber, Callback done);
     
 private:
     // Sends ONE request (GET, or POST if postBody is non-empty)

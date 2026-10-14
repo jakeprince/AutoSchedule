@@ -21,6 +21,10 @@ Dashboard::Dashboard() : wxFrame(NULL, wxID_ANY, "AutoSchedule")
     
     wxPanel* fetchPanel = new wxPanel(parentPanel);
     
+    courseInput = new wxTextCtrl(fetchPanel, wxID_ANY, "", wxDefaultPosition, wxDefaultSize, wxTE_PROCESS_ENTER);
+    
+    courseInput->SetHint("Input Course Number");
+    
     fetchButton = new wxButton(fetchPanel, wxID_ANY, "Fetch Classes");
     
     // Multi-line, read only text box, only temporary
@@ -28,6 +32,7 @@ Dashboard::Dashboard() : wxFrame(NULL, wxID_ANY, "AutoSchedule")
     
     // Sizer handles resizing
     wxBoxSizer* fetchSizer = new wxBoxSizer(wxVERTICAL);
+    fetchSizer->Add(courseInput, 0, wxALL | wxEXPAND, 10);
     fetchSizer->Add(fetchButton, 0, wxALL, 10);
     fetchSizer->Add(fetchOutput, 1, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 10);
     fetchPanel->SetSizer(fetchSizer);
@@ -47,24 +52,33 @@ Dashboard::Dashboard() : wxFrame(NULL, wxID_ANY, "AutoSchedule")
     parentSizer->Add(inputPanel, 1);
     parentPanel->SetSizer(parentSizer);
     parentSizer->SetSizeHints(this);
-    
+
     
     Bind(wxEVT_MENU, &Dashboard::OnSettings, this, ID_Settings);
     Bind(wxEVT_MENU, &Dashboard::OnAbout, this, wxID_ABOUT);
     Bind(wxEVT_MENU, &Dashboard::OnExit, this, wxID_EXIT);
     
-    //When button clicked, call OnFetchClicked
+
+    // When button clicked, call OnFetchClicked
     fetchButton->Bind(wxEVT_BUTTON, &Dashboard::OnFetchClicked, this);
+    // Pressing enter in text-box starts a fetch
+    courseInput->Bind(wxEVT_TEXT_ENTER, &Dashboard::OnFetchClicked, this);
+
 }
 
 void Dashboard::OnFetchClicked(wxCommandEvent& event)
 {
+    // Reading what is in text box
+    wxString courseNumber = courseInput->GetValue();
+    // Trim off spaces from both ends
+    courseNumber.Trim(true).Trim(false);
+    
     // Prevent a second fetch while one is running
     fetchButton->Disable();
     fetchOutput->SetValue("Fetching...");
     SetStatusText("Fetching classes from Banner...");
     
-    m_banner.FetchClasses("202640",
+    m_banner.FetchClasses("202640", courseNumber,
             [this](bool ok, const wxString& text)
             {
                 fetchButton->Enable();

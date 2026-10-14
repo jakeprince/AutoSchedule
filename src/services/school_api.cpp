@@ -2,9 +2,10 @@
 // Implementation of three-step Banner fetch
 
 #include "school_api.h"
+#include "../gui/dashboard.h"
 
 // The start of every Banner url
-static const wxString kBase =     "https://bannerxe.appstate.edu/StudentRegistrationSsb/ssb/";
+static const wxString kBase = "https://bannerxe.appstate.edu/StudentRegistrationSsb/ssb/";
 
 // Finds "NAME=value" inside the Cookie and returns just the value
 static wxString ExtractCookieValue(const wxString& header, const wxString& name)
@@ -30,14 +31,14 @@ static wxString ExtractCookieValue(const wxString& header, const wxString& name)
 }
 
 // Constructor
-school_api::school_api()
+SchoolApi::SchoolApi()
 {
     // Whenever we request state changes, call OnState function
-    Bind(wxEVT_WEBREQUEST_STATE, &school_api::OnState, this);
+    Bind(wxEVT_WEBREQUEST_STATE, &SchoolApi::OnState, this);
 }
 
 // Sends one request and remembers what to do when it finishes
-void school_api::Send(const wxString& url, Callback onOk, Callback onFail, const wxString& postBody)
+void SchoolApi::Send(const wxString& url, Callback onOk, Callback onFail, const wxString& postBody)
 {
     // Saves what do to next so OnState can find it later
     m_onOk = onOk;
@@ -54,7 +55,7 @@ void school_api::Send(const wxString& url, Callback onOk, Callback onFail, const
         m_req.SetMethod("POST");
         
         // Second arguement is the Content-Type header
-        // Tells the server the body is form data like key=valie&key2=value2
+        // Tells the server the body is form data like key=value&key2=value2
         m_req.SetData(postBody, "application/x-www-form-urlencoded");
     }
     
@@ -64,7 +65,7 @@ void school_api::Send(const wxString& url, Callback onOk, Callback onFail, const
 }
 
 // wxWidgets calls this as the request progresses
-void school_api::OnState(wxWebRequestEvent& evt)
+void SchoolApi::OnState(wxWebRequestEvent& evt)
 {
     switch (evt.GetState())
     {
@@ -72,6 +73,7 @@ void school_api::OnState(wxWebRequestEvent& evt)
         {
             
             // Save the cookie header so later steps can read it
+            // Set-Cookie contains our JSESSIONID
             wxString cookieHeader = evt.GetResponse().GetHeader("Set-Cookie");
             if(!cookieHeader.empty())
             {
@@ -115,7 +117,7 @@ void school_api::OnState(wxWebRequestEvent& evt)
     }
 }
 
-void school_api::FetchClasses(const wxString& term, Callback done)
+void SchoolApi::FetchClasses(const wxString& term, const wxString& courseNumber, Callback done)
 {
     // [=] in each lambda essentially means "copy the variables I use into this piece of code so it can use them later"
     
@@ -138,7 +140,16 @@ void school_api::FetchClasses(const wxString& term, Callback done)
                     
                     // Step 3: GET the class data
                     // Gotta add the session ID
-                    wxString url = kBase + "searchResults/searchResults?uniqueSessionId=" + sessionID + "pageMaxSize=500&txt_term=" + term + "&stateDatepicker=&endDatepicker=&pageOFFset=0&sortColumn=subjectDescription&sortDirection=asc";
+                    wxString url = kBase + "searchResults/searchResults"
+                                "?uniqueSessionId=" + sessionID +
+                                "&pageMaxSize=500"
+                                "&txt_term=" + term +
+                                "&txt_courseNumber=" + courseNumber +
+                                "&startDatepicker="
+                                "&endDatepicker="
+                                "&pageOffset=0"
+                                "&sortColumn=subjectDescription"
+                                "&sortDirection=asc";
                 
                     // Success and failure both go straight to done
                     // The ok flag tells the GUI which one happened

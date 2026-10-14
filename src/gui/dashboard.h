@@ -8,7 +8,7 @@ class Dashboard : public wxFrame
 {
 public:
     Dashboard();
-
+    
 private:
     void OnSettings(wxCommandEvent& event);
     void OnExit(wxCommandEvent& event);
@@ -18,6 +18,7 @@ private:
     wxButton* fetchButton;
     wxTextCtrl* fetchOutput;
     school_api m_banner;
+
 };
 
 
