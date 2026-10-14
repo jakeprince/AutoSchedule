@@ -1,4 +1,5 @@
 #include "dashboard.h"
+#include <wx/notebook.h>
 
 Dashboard::Dashboard() : wxFrame(NULL, wxID_ANY, "AutoSchedule")
 {
@@ -16,25 +17,36 @@ Dashboard::Dashboard() : wxFrame(NULL, wxID_ANY, "AutoSchedule")
 
     SetMenuBar(menuBar);
 
-    CreateStatusBar();
-    SetStatusText("This is a proof of concept for our Capstone project.");
-
+    wxPanel* parentPanel = new wxPanel(this);
     
-    wxPanel* panel = new wxPanel(this);
+    wxPanel* fetchPanel = new wxPanel(parentPanel);
     
-    m_fetchButton = new wxButton(panel, wxID_ANY, "Fetch Classes");
+    fetchButton = new wxButton(fetchPanel, wxID_ANY, "Fetch Classes");
     
     // Multi-line, read only text box, only temporary
-    m_output = new wxTextCtrl(panel, wxID_ANY, "", wxDefaultPosition, wxSize(500, 300), wxTE_MULTILINE | wxTE_READONLY);
+    fetchOutput = new wxTextCtrl(fetchPanel, wxID_ANY, "", wxDefaultPosition, wxSize(500, 300), wxTE_MULTILINE | wxTE_READONLY);
     
     // Sizer handles resizing
-    wxBoxSizer* sizer = new wxBoxSizer(wxVERTICAL);
-    sizer->Add(m_fetchButton, 0, wxALL, 10);
-    sizer->Add(m_output, 1, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 10);
-    panel->SetSizer(sizer);
+    wxBoxSizer* fetchSizer = new wxBoxSizer(wxVERTICAL);
+    fetchSizer->Add(fetchButton, 0, wxALL, 10);
+    fetchSizer->Add(fetchOutput, 1, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 10);
+    fetchPanel->SetSizer(fetchSizer);
     
     // Frame will fir the panels contents
-    sizer->SetSizeHints(this);
+    fetchSizer->SetSizeHints(fetchPanel);
+
+    wxNotebook* inputPanel = new wxNotebook(parentPanel, wxID_ANY);
+    wxPanel* courses = new wxPanel(inputPanel);
+    inputPanel->AddPage(courses, "Course Priorities");
+    wxPanel* preferences = new wxPanel(inputPanel);
+    inputPanel->AddPage(preferences, "Schedule Preferences");
+
+    
+    wxBoxSizer* parentSizer = new wxBoxSizer(wxHORIZONTAL);
+    parentSizer->Add(fetchPanel, 1);
+    parentSizer->Add(inputPanel, 1);
+    parentPanel->SetSizer(parentSizer);
+    parentSizer->SetSizeHints(this);
     
     
     Bind(wxEVT_MENU, &Dashboard::OnSettings, this, ID_Settings);
@@ -42,30 +54,30 @@ Dashboard::Dashboard() : wxFrame(NULL, wxID_ANY, "AutoSchedule")
     Bind(wxEVT_MENU, &Dashboard::OnExit, this, wxID_EXIT);
     
     //When button clicked, call OnFetchClicked
-    m_fetchButton->Bind(wxEVT_BUTTON, &Dashboard::OnFetchClicked, this);
+    fetchButton->Bind(wxEVT_BUTTON, &Dashboard::OnFetchClicked, this);
 }
 
 void Dashboard::OnFetchClicked(wxCommandEvent& event)
 {
     // Prevent a second fetch while one is running
-    m_fetchButton->Disable();
-    m_output->SetValue("Fetching...");
+    fetchButton->Disable();
+    fetchOutput->SetValue("Fetching...");
     SetStatusText("Fetching classes from Banner...");
     
     m_banner.FetchClasses("202640",
             [this](bool ok, const wxString& text)
             {
-                m_fetchButton->Enable();
+                fetchButton->Enable();
         
                 if(ok)
                 {
                     // Will be parsing the JSON here
-                    m_output->SetValue(text);
+                    fetchOutput->SetValue(text);
                     SetStatusText("Fetch Complete");
                 }
                 else
                 {
-                    m_output->SetValue("Fetch failed:\n" + text);
+                    fetchOutput->SetValue("Fetch failed:\n" + text);
                     SetStatusText("Fetch failed.");
                 }
     });

@@ -15,8 +15,8 @@ private:
     void OnAbout(wxCommandEvent& event);
     void OnFetchClicked(wxCommandEvent& event);
     
-    wxButton* m_fetchButton;
-    wxTextCtrl* m_output;
+    wxButton* fetchButton;
+    wxTextCtrl* fetchOutput;
     school_api m_banner;
 };
 
