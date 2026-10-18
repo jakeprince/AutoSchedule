@@ -1,9 +1,15 @@
 cmake_minimum_required(VERSION 3.24)
-project(AutoSchedule VERSION 0.0.1)
+project(AutoSchedule VERSION 0.0.1 LANGUAGES CXX)
 
 set(wxBUILD_SHARED OFF)
 
 add_subdirectory(wxWidgets)
+
+include(FetchContent)
+FetchContent_Declare(json
+    URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
+)
+FetchContent_MakeAvailable(json)
 
 add_executable(AutoSchedule WIN32 MACOSX_BUNDLE
 	src/app/app.cpp
@@ -11,8 +17,10 @@ add_executable(AutoSchedule WIN32 MACOSX_BUNDLE
 	src/gui/fetch.cpp
 	src/gui/courses.cpp
 	src/gui/preferences.cpp
+    src/gui/course_card.cpp
 	src/services/school_api.cpp
+    src/services/parsing.cpp
 )
 target_include_directories(AutoSchedule PRIVATE src)
 
-target_link_libraries(AutoSchedule PRIVATE wx::net wx::core wx::base)
+target_link_libraries(AutoSchedule PRIVATE wx::net wx::core wx::base nlohmann_json::nlohmann_json)

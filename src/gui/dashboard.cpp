@@ -33,8 +33,8 @@ Dashboard::Dashboard() : wxFrame(NULL, wxID_ANY, "AutoSchedule")
 
     
     wxBoxSizer* parentSizer = new wxBoxSizer(wxHORIZONTAL);
-    parentSizer->Add(fetchPanel, 1);
-    parentSizer->Add(inputPanel, 1);
+    parentSizer->Add(fetchPanel, 1, wxEXPAND);
+    parentSizer->Add(inputPanel, 1, wxEXPAND);
     parentPanel->SetSizer(parentSizer);
     parentSizer->SetSizeHints(this);
 
@@ -43,8 +43,6 @@ Dashboard::Dashboard() : wxFrame(NULL, wxID_ANY, "AutoSchedule")
     Bind(wxEVT_MENU, &Dashboard::OnAbout, this, wxID_ABOUT);
     Bind(wxEVT_MENU, &Dashboard::OnExit, this, wxID_EXIT);
 }
-
-
 
 void Dashboard::OnExit(wxCommandEvent& event)
 {

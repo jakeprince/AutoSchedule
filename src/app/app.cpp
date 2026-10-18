@@ -1,5 +1,5 @@
 #include <wx/wx.h>
-#include "gui/dashboard.h"
+#include "../gui/dashboard.h"
 
 
 class AutoSchedule : public wxApp

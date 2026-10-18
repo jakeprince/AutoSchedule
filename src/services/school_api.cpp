@@ -117,8 +117,15 @@ void SchoolApi::OnState(wxWebRequestEvent& evt)
     }
 }
 
-void SchoolApi::FetchClasses(const wxString& term, const wxString& courseNumber, Callback done)
+void SchoolApi::FetchClasses(const wxString& term, const wxString& courseNumber, ClassesCallback done)
 {
+    // Every failure reports the same way
+    // Defined once so I dont have to repeat for each step
+    auto fail = [done](bool, const wxString& errorText)
+    {
+        done(false, SearchResult(), errorText);
+    };
+    
     // [=] in each lambda essentially means "copy the variables I use into this piece of code so it can use them later"
     
     // Step 1: GET to receive the session cookie
@@ -151,15 +158,34 @@ void SchoolApi::FetchClasses(const wxString& term, const wxString& courseNumber,
                                 "&sortColumn=subjectDescription"
                                 "&sortDirection=asc";
                 
-                    // Success and failure both go straight to done
-                    // The ok flag tells the GUI which one happened
-                    Send(url, done, done);
+                  
+                    Send(url,
+                         // Runs if step 3 was success
+                         // Parse the body
+                         [=](bool, const wxString& responseBody)
+                         {
+                            // wxString -> UTF-8
+                            // JSON library works in UTF-*
+                            std::string jsonText = std::string(responseBody.utf8_str());
+                        
+                            SearchResult result;
+                            std::string errorMessage;
+                        
+                            // Parse failures sent to GUI
+                            if (!ParseSearchResult(jsonText, result, errorMessage))
+                            {
+                                done(false, SearchResult(), wxString::FromUTF8(errorMessage.c_str()));
+                                return;
+                            }
+                         },
+                         // If step 3 fails, tell the GUI
+                         fail);
                 },
                  // If step 2 fails, tell the GUI
-                 done,
+                 fail,
                  // The POST body (non-empty, so it's a POST)
                  "term=" + term);
     },
          // If step 1 fails, tell the GUI
-         done);
+         fail);
 }
