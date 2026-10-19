@@ -42,20 +42,19 @@ CourseCard::CourseCard(wxWindow* parent, const Section& section)
                         wxDefaultPosition, wxDefaultSize, wxST_ELLIPSIZE_END);
                             titleLabel->SetFont(titleLabel->GetFont().Bold());
     
-    // Gonna need to use wx_text method to format the stuff
+    // Don't seem to need to format any of this, works as is
     wxStaticText* idLabel = new wxStaticText(this, wxID_ANY,
                 wxString::Format("%s %s  |  CRN %s  |  %d credits",
                         section.subject, section.courseNumber, section.crn, section.credits));
     
     wxStaticText* meetsLabel = new wxStaticText(this, wxID_ANY, MeetingSummary(section));
     
-    // Instructional Method is a little odd
-    // I think 01 means in person?? Check back
-    wxStaticText* teachLabel = new wxStaticText(this, wxID_ANY, wxString::Format("%s  |  %s", section.instructor, section.instructionalMethod));
+    wxStaticText* teachLabel = new wxStaticText(this, wxID_ANY,
+                                                wxString::Format("%s  |  %s", section.instructor, section.instructionalMethod));
     
-    wxStaticText* seatsLabel = new wxStaticText(this, wxID_ANY, wxString::Format("Seats: %d open of %d%s",
-                            section.seatsAvailable, section.maxEnrollment,
-                                    section. open ? "" : " (closed"));
+    wxStaticText* seatsLabel = new wxStaticText(this, wxID_ANY,
+                                                wxString::Format("Seats: %d open of %d%s", section.seatsAvailable, section.maxEnrollment,
+                                                                 section. open ? "" : " (closed)"));
     
     // If section closed, color is red
     if(!section.open)

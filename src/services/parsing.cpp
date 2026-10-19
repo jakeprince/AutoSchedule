@@ -62,7 +62,7 @@ void from_json(const json& sectionJson, Section& section)
     section.crn                 = GetOr<std::string>(sectionJson, "courseReferenceNumber", "");
     section.subject             = GetOr<std::string>(sectionJson, "subject", "");
     section.courseNumber        = GetOr<std::string>(sectionJson, "courseNumber", "");
-    section.instructionalMethod = GetOr<std::string>(sectionJson, "instructionalMethod", "");
+    section.instructionalMethod = GetOr<std::string>(sectionJson, "instructionalMethodDescription", "");
     
     // title is a stored as server sent it
     // ** GUI will have to decode HTML later!! **
@@ -77,9 +77,8 @@ void from_json(const json& sectionJson, Section& section)
     section.open = GetOr<bool>(sectionJson, "openSection", false);
     
     // credits is also kinda weird
-    // field with a backup field
-    // credits seem to either be stored in creditHours or creditHourLow
-    section.credits = GetOr<int>(sectionJson, "creditHourLow", GetOr<int>(sectionJson, "creditHours", 0));
+    // credits seem to either be stored in creditHours or creditHourLow or creditHourHigh, this checks them in correct order
+    section.credits = GetOr<int>(sectionJson, "creditHours", GetOr<int>(sectionJson, "creditHourLow", GetOr<int>(sectionJson, "creditHourHigh", 0)));
     
     // faculty seems to be an array, I don't know why so we're just gonna take the first entry
     // Might need to change this later if we find out courses can have more than one instructor
