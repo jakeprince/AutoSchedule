@@ -73,7 +73,7 @@ void Fetch::OnFetchClicked(wxCommandEvent& event)
     fetchButton->Disable();
     fetchOutput->SetValue("Fetching...");
     ClearResults();
-
+    
     m_banner.FetchClasses("202640", courseNumber,
         [this](bool ok, const SearchResult& result, const wxString& error)
         {

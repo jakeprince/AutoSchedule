@@ -38,7 +38,7 @@ struct Section
     std::string instructionalMethod;
     
     // Gotta have default value or they're just gonna hold garbage
-    int credits = 0.0;
+    int credits = 0;
     int maxEnrollment = 0;
     int enrollment = 0;
     int seatsAvailable = 0;

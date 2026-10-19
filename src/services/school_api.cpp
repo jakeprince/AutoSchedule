@@ -119,6 +119,13 @@ void SchoolApi::OnState(wxWebRequestEvent& evt)
 
 void SchoolApi::FetchClasses(const wxString& term, const wxString& courseNumber, ClassesCallback done)
 {
+    // Old one wasn't working?
+    // This one works? idk
+    // idk why this works
+    wxString sessionID = wxString::Format("%s%lld",
+            wxString::FromUTF8("ab12c"),   // any short random-ish prefix
+            (long long)wxGetUTCTimeMillis().GetValue());
+    
     // Every failure reports the same way
     // Defined once so I dont have to repeat for each step
     auto fail = [done](bool, const wxString& errorText)
@@ -143,7 +150,10 @@ void SchoolApi::FetchClasses(const wxString& term, const wxString& courseNumber,
                  // Runs if step 2 was successful
                  [=](bool, const wxString&)
                  {
-                    wxString sessionID = ExtractCookieValue(m_setCookie, "JSESSIONID");
+                
+                    // TEMPORARILY COMMENTED OUT
+                    //wxString sessionID = ExtractCookieValue(m_setCookie, "JSESSIONID");
+                    
                     
                     // Step 3: GET the class data
                     // Gotta add the session ID
@@ -160,31 +170,36 @@ void SchoolApi::FetchClasses(const wxString& term, const wxString& courseNumber,
                 
                   
                     Send(url,
-                         // Runs if step 3 was success
-                         // Parse the body
-                         [=](bool, const wxString& responseBody)
-                         {
+
+                        
+                         
+                        // Runs if step 3 was success
+                        // Parse the body
+                        [=](bool, const wxString& responseBody)
+                        {
                             // wxString -> UTF-8
                             // JSON library works in UTF-*
                             std::string jsonText = std::string(responseBody.utf8_str());
-                        
+                            
                             SearchResult result;
                             std::string errorMessage;
-                        
+                            
                             // Parse failures sent to GUI
                             if (!ParseSearchResult(jsonText, result, errorMessage))
                             {
                                 done(false, SearchResult(), wxString::FromUTF8(errorMessage.c_str()));
                                 return;
                             }
-                         },
+                            done(true, result, "");
+                        },
+                        
                          // If step 3 fails, tell the GUI
-                         fail);
+                    fail);
                 },
                  // If step 2 fails, tell the GUI
                  fail,
                  // The POST body (non-empty, so it's a POST)
-                 "term=" + term);
+                 "term=" + term + "&uniqueSessionId=" + sessionID);
     },
          // If step 1 fails, tell the GUI
          fail);
