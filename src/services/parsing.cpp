@@ -64,9 +64,6 @@ void from_json(const json& sectionJson, Section& section)
     section.courseNumber        = GetOr<std::string>(sectionJson, "courseNumber", "");
     section.instructionalMethod = GetOr<std::string>(sectionJson, "instructionalMethodDescription", "");
     
-    // title is a stored as server sent it
-    // ** GUI will have to decode HTML later!! **
-    // or we can decode here, i dont really care
     section.title = GetOr<std::string>(sectionJson, "courseTitle", "");
     
     // fallback type must match TypeValue - int
@@ -76,7 +73,6 @@ void from_json(const json& sectionJson, Section& section)
     // fallback type must match TypeValue - bool
     section.open = GetOr<bool>(sectionJson, "openSection", false);
     
-    // credits is also kinda weird
     // credits seem to either be stored in creditHours or creditHourLow or creditHourHigh, this checks them in correct order
     section.credits = GetOr<int>(sectionJson, "creditHours", GetOr<int>(sectionJson, "creditHourLow", GetOr<int>(sectionJson, "creditHourHigh", 0)));
     
