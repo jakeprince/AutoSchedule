@@ -2,6 +2,7 @@
 #include "fetch.h"
 #include "courses.h"
 #include "preferences.h"
+#include "app/tray.h"
 #include <wx/notebook.h>
 
 Dashboard::Dashboard() : wxFrame(NULL, wxID_ANY, "AutoSchedule")
@@ -38,13 +39,15 @@ Dashboard::Dashboard() : wxFrame(NULL, wxID_ANY, "AutoSchedule")
     parentPanel->SetSizer(parentSizer);
     parentSizer->SetSizeHints(this);
 
+    tray = new Tray(this);
     
     Bind(wxEVT_MENU, &Dashboard::OnSettings, this, ID_Settings);
     Bind(wxEVT_MENU, &Dashboard::OnAbout, this, wxID_ABOUT);
-    Bind(wxEVT_MENU, &Dashboard::OnExit, this, wxID_EXIT);
+    Bind(wxEVT_MENU, &Dashboard::OnMenuExit, this, wxID_EXIT);
+    Bind(wxEVT_CLOSE_WINDOW, &Dashboard::OnClose, this);
 }
 
-void Dashboard::OnExit(wxCommandEvent& event)
+void Dashboard::OnMenuExit(wxCommandEvent& event)
 {
     Close(true);
 }
@@ -58,4 +61,22 @@ void Dashboard::OnAbout(wxCommandEvent& event)
 void Dashboard::OnSettings(wxCommandEvent& event)
 {
     wxLogMessage("Settings menu here");
+}
+
+void Dashboard::OnClose(wxCloseEvent& event)
+{
+    if (event.CanVeto())
+    {
+        Hide();
+        event.Veto();
+        return;
+    }
+
+    if (tray)
+    {
+        tray->RemoveIcon();
+        tray->Destroy();
+        tray = nullptr;
+    }
+    event.Skip();
 }

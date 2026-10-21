@@ -13,6 +13,7 @@ FetchContent_MakeAvailable(json)
 
 add_executable(AutoSchedule WIN32 MACOSX_BUNDLE
 	src/app/app.cpp
+	src/app/tray.cpp
 	src/gui/dashboard.cpp
 	src/gui/fetch.cpp
 	src/gui/courses.cpp
