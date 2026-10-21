@@ -11,7 +11,7 @@ Fetch::Fetch(wxWindow* parent) : wxPanel(parent)
 
     // Scrollable List of Cards
     // Vertical Scrolling only
-    resultsArea = new wxScrolledWindow(this, wxID_ANY, wxDefaultPosition, wxSize(450, 400), wxVSCROLL);
+    resultsArea = new wxScrolledWindow(this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxVSCROLL);
     resultsArea->SetScrollRate(0,10);
     resultsSizer = new wxBoxSizer(wxVERTICAL);
     resultsArea->SetSizer(resultsSizer);

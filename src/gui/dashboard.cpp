@@ -37,7 +37,8 @@ Dashboard::Dashboard() : wxFrame(NULL, wxID_ANY, "AutoSchedule")
     parentSizer->Add(fetchPanel, 1, wxEXPAND);
     parentSizer->Add(inputPanel, 1, wxEXPAND);
     parentPanel->SetSizer(parentSizer);
-    parentSizer->SetSizeHints(this);
+    SetMinClientSize(FromDIP(wxSize(800, 300)));
+    SetClientSize(FromDIP(wxSize(800, 300)));
 
     tray = new Tray(this);
     
