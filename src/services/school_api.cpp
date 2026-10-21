@@ -7,28 +7,7 @@
 // The start of every Banner url
 static const wxString kBase = "https://bannerxe.appstate.edu/StudentRegistrationSsb/ssb/";
 
-// Finds "NAME=value" inside the Cookie and returns just the value
-static wxString ExtractCookieValue(const wxString& header, const wxString& name)
-{
-    wxString key = name + "=";
-    int start = header.Find(key);
-    if(start == wxNOT_FOUND)
-    {
-        return "";
-    }
-    
-    //Skipping past the name
-    start += key.length();
-    
-    // Value ends at ;
-    size_t end = header.find(';', start);
-    if(end == wxString::npos)
-    {
-        // Or ends at end of string
-        end = header.length();
-    }
-    return header.Mid(start, end - start);
-}
+// Removed ExtractCookieValue() since we no longer need the cookie
 
 // Constructor
 SchoolApi::SchoolApi()
@@ -72,14 +51,8 @@ void SchoolApi::OnState(wxWebRequestEvent& evt)
         case wxWebRequest::State_Completed:
         {
             
-            // Save the cookie header so later steps can read it
-            // Set-Cookie contains our JSESSIONID
-            wxString cookieHeader = evt.GetResponse().GetHeader("Set-Cookie");
-            if(!cookieHeader.empty())
-            {
-                m_setCookie = cookieHeader;
-            }
-            
+            // removed the saving of the cookie since not necessary
+
             //Copy the callback into a local variable
             Callback ok = m_onOk;
             
@@ -113,17 +86,18 @@ void SchoolApi::OnState(wxWebRequestEvent& evt)
         {
             break;
         }
-        // Dont need an action for Active
     }
 }
 
 void SchoolApi::FetchClasses(const wxString& term, const wxString& courseNumber, ClassesCallback done)
 {
-    // Old one wasn't working?
-    // This one works? idk
-    // idk why this works
-    wxString sessionID = wxString::Format("%s%lld",
-            wxString::FromUTF8("ab12c"),   // any short random-ish prefix
+    // sessionID only needs to be the same input for the POST and the GET
+    // doesn't actually need to be anything specific
+    // getting the UTC pretty much makes sure that it wont be the same as any other
+    // since identical timestamps down to the millisecond is very unlikely
+    
+    // This eleminates the need for the first GET we were using
+    wxString sessionID = wxString::Format("%s%lld", wxString::FromUTF8("ab12c"),
             (long long)wxGetUTCTimeMillis().GetValue());
     
     // Every failure reports the same way
@@ -134,73 +108,54 @@ void SchoolApi::FetchClasses(const wxString& term, const wxString& courseNumber,
     };
     
     // [=] in each lambda essentially means "copy the variables I use into this piece of code so it can use them later"
-    
-    // Step 1: GET to receive the session cookie
-    Send(kBase + "term/search",
-         
-         // Runs if step 1 was successful
-         // We ignore everything but the cookie, can change that later if need be
-         [=](bool, const wxString&)
-         {
         
-            // Step 2: POST the term
-            // Will probably change this so it mirrors what worked in Postman
-            Send(kBase + "term/search?mode=search",
+    // Step 1: POST the term
+    Send(kBase + "term/search?mode=search",
                  
-                 // Runs if step 2 was successful
-                 [=](bool, const wxString&)
-                 {
-                
-                    // TEMPORARILY COMMENTED OUT
-                    //wxString sessionID = ExtractCookieValue(m_setCookie, "JSESSIONID");
+    // Runs if step 2 was successful
+        [=](bool, const wxString&)
+        {
                     
-                    
-                    // Step 3: GET the class data
-                    // Gotta add the session ID
-                    wxString url = kBase + "searchResults/searchResults"
-                                "?uniqueSessionId=" + sessionID +
-                                "&pageMaxSize=500"
-                                "&txt_term=" + term +
-                                "&txt_courseNumber=" + courseNumber +
-                                "&startDatepicker="
-                                "&endDatepicker="
-                                "&pageOffset=0"
-                                "&sortColumn=subjectDescription"
-                                "&sortDirection=asc";
+            // Step 2: GET the class data
+            wxString url = kBase + "searchResults/searchResults"
+                    "?uniqueSessionId=" + sessionID +
+                    "&pageMaxSize=500"
+                    "&txt_term=" + term +
+                    "&txt_courseNumber=" + courseNumber +
+                    "&startDatepicker="
+                    "&endDatepicker="
+                    "&pageOffset=0"
+                    "&sortColumn=subjectDescription"
+                    "&sortDirection=asc";
                 
-                  
-                    Send(url,
-
-                        
+            Send(url,
                          
-                        // Runs if step 3 was success
-                        // Parse the body
-                        [=](bool, const wxString& responseBody)
-                        {
-                            // wxString -> UTF-8
-                            // JSON library works in UTF-*
-                            std::string jsonText = std::string(responseBody.utf8_str());
+                // Runs if step 2 was success
+                // Parse the body
+                [=](bool, const wxString& responseBody)
+                {
+                    // wxString -> UTF-8
+                    // JSON library works in UTF-8
+                    std::string jsonText = std::string(responseBody.utf8_str());
                             
-                            SearchResult result;
-                            std::string errorMessage;
+                    SearchResult result;
+                    std::string errorMessage;
                             
-                            // Parse failures sent to GUI
-                            if (!ParseSearchResult(jsonText, result, errorMessage))
-                            {
-                                done(false, SearchResult(), wxString::FromUTF8(errorMessage.c_str()));
-                                return;
-                            }
-                            done(true, result, "");
-                        },
-                        
-                         // If step 3 fails, tell the GUI
-                    fail);
+                    // Parse failures sent to GUI
+                    if (!ParseSearchResult(jsonText, result, errorMessage))
+                    {
+                        done(false, SearchResult(), wxString::FromUTF8(errorMessage.c_str()));
+                        return;
+                    }
+                    done(true, result, "");
                 },
-                 // If step 2 fails, tell the GUI
-                 fail,
-                 // The POST body (non-empty, so it's a POST)
-                 "term=" + term + "&uniqueSessionId=" + sessionID);
-    },
-         // If step 1 fails, tell the GUI
-         fail);
+                 
+            // If step 2 fails, tell the GUI
+            fail);
+        },
+         
+    // If step 1 fails, tell the GUI
+    fail,
+    // The POST body (non-empty, so it's a POST)
+    "term=" + term + "&uniqueSessionId=" + sessionID);
 }

@@ -7,9 +7,7 @@
 
 //std::function, which lets us store code to run later
 #include <functional>
-
 #include "parsing.h"
-
 
 // Use wxEvtHandler because wxWebRequest delivers its results as events
 class SchoolApi : public wxEvtHandler
