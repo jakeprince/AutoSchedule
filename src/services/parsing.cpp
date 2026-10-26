@@ -44,12 +44,16 @@ void from_json(const json& meetingTimeJson, Meeting& meeting)
     meeting.startDate = GetOr<std::string>(meetingTimeJson, "startDate", "");
     meeting.endDate   = GetOr<std::string>(meetingTimeJson, "endDate", "");
     
+    
     // checks the boolean in the JSON, false is the fallback if any of them are empty or null
+    if (GetOr<bool>(meetingTimeJson, "sunday", false)) meeting.days += 'U';
     if (GetOr<bool>(meetingTimeJson, "monday", false)) meeting.days += 'M';
     if (GetOr<bool>(meetingTimeJson, "tuesday", false)) meeting.days += 'T';
     if (GetOr<bool>(meetingTimeJson, "wednesday", false)) meeting.days += 'W';
     if (GetOr<bool>(meetingTimeJson, "thursday", false)) meeting.days += 'R';
     if (GetOr<bool>(meetingTimeJson, "friday", false)) meeting.days += 'F';
+    if (GetOr<bool>(meetingTimeJson, "saturday", false)) meeting.days += 'S';
+
 }
 
 

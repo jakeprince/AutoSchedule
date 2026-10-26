@@ -1,5 +1,5 @@
 // school_api.cpp
-// Implementation of three-step Banner fetch
+// Implementation of two-step Banner fetch
 
 #include "school_api.h"
 #include "../gui/dashboard.h"
@@ -7,7 +7,9 @@
 // The start of every Banner url
 static const wxString kBase = "https://bannerxe.appstate.edu/StudentRegistrationSsb/ssb/";
 
-// Removed ExtractCookieValue() since we no longer need the cookie
+// Creates the EVT_CLASSES_LOADED object that header declared
+// Don't add this anywhere else
+wxDEFINE_EVENT(EVT_CLASSES_LOADED, ClassesEvent);
 
 // Constructor
 SchoolApi::SchoolApi()
@@ -50,9 +52,6 @@ void SchoolApi::OnState(wxWebRequestEvent& evt)
     {
         case wxWebRequest::State_Completed:
         {
-            
-            // removed the saving of the cookie since not necessary
-
             //Copy the callback into a local variable
             Callback ok = m_onOk;
             
@@ -89,22 +88,26 @@ void SchoolApi::OnState(wxWebRequestEvent& evt)
     }
 }
 
-void SchoolApi::FetchClasses(const wxString& term, const wxString& courseNumber, ClassesCallback done)
+void SchoolApi::FetchClasses(const wxString& term, const wxString& courseNumber)
 {
     // sessionID only needs to be the same input for the POST and the GET
     // doesn't actually need to be anything specific
     // getting the UTC pretty much makes sure that it wont be the same as any other
     // since identical timestamps down to the millisecond is very unlikely
-    
-    // This eleminates the need for the first GET we were using
     wxString sessionID = wxString::Format("%s%lld", wxString::FromUTF8("ab12c"),
             (long long)wxGetUTCTimeMillis().GetValue());
     
     // Every failure reports the same way
     // Defined once so I dont have to repeat for each step
-    auto fail = [done](bool, const wxString& errorText)
+    // Error text no longer travels in the event, so have to log it
+    auto fail = [](bool, const wxString& errorText)
     {
-        done(false, SearchResult(), errorText);
+        wxLogDebug("Banner request failed: %s", errorText);
+        
+        // QueueEvent gives the event to wx to deliver later on main thread
+        // wxTheApp comes from <wx/app.h> which is in <wx/wx.h>
+        // wxTheApp is the app.cpp
+        wxTheApp->QueueEvent(new ClassesEvent(false, SearchResult()));
     };
     
     // [=] in each lambda essentially means "copy the variables I use into this piece of code so it can use them later"
@@ -112,7 +115,7 @@ void SchoolApi::FetchClasses(const wxString& term, const wxString& courseNumber,
     // Step 1: POST the term
     Send(kBase + "term/search?mode=search",
                  
-    // Runs if step 2 was successful
+    // Runs if step 1 was successful
         [=](bool, const wxString&)
         {
                     
@@ -121,6 +124,7 @@ void SchoolApi::FetchClasses(const wxString& term, const wxString& courseNumber,
                     "?uniqueSessionId=" + sessionID +
                     "&pageMaxSize=500"
                     "&txt_term=" + term +
+                    "&text_subject=" + "" + // "" is where subject will go
                     "&txt_courseNumber=" + courseNumber +
                     "&startDatepicker="
                     "&endDatepicker="
@@ -141,13 +145,16 @@ void SchoolApi::FetchClasses(const wxString& term, const wxString& courseNumber,
                     SearchResult result;
                     std::string errorMessage;
                             
-                    // Parse failures sent to GUI
+                    // Parse failure, log the reason, tell listeners of fail
                     if (!ParseSearchResult(jsonText, result, errorMessage))
                     {
-                        done(false, SearchResult(), wxString::FromUTF8(errorMessage.c_str()));
+                        wxLogDebug("Could not parse classes: %s", wxString::FromUTF8(errorMessage.c_str()));
+                        wxTheApp->QueueEvent(new ClassesEvent(false, SearchResult()));
                         return;
                     }
-                    done(true, result, "");
+                    // Broadcast the success and the parsed classes
+                    // Every listener bound to EVT_CLASSES_LOADED gets its own copy of this event, cause of clone
+                    wxTheApp->QueueEvent(new ClassesEvent(true, result));
                 },
                  
             // If step 2 fails, tell the GUI

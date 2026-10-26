@@ -9,6 +9,31 @@
 #include <functional>
 #include "parsing.h"
 
+
+// Event for when a FetchClasses call finishes
+// Any part of the app can listen with a bind
+class ClassesEvent;
+wxDECLARE_EVENT(EVT_CLASSES_LOADED, ClassesEvent);
+
+class ClassesEvent : public wxEvent
+{
+public:
+    // 0 is the event id, don't need one so 0
+    ClassesEvent(bool ok, const SearchResult& result) : wxEvent(0, EVT_CLASSES_LOADED), isOk(ok), searchResult(result){}
+    
+    // This gets called when wx needs a copy of the event
+    // override makes the compiler check we matched the base class's signature
+    wxEvent* Clone() const override { return new ClassesEvent(*this);}
+    
+    // Getters so listeners can access and read the data
+    bool Ok() const {return isOk;}
+    const SearchResult& Result() const { return searchResult;}
+private:
+    bool isOk;
+    SearchResult searchResult;
+};
+
+
 // Use wxEvtHandler because wxWebRequest delivers its results as events
 class SchoolApi : public wxEvtHandler
 {
@@ -18,19 +43,14 @@ public:
     // text -  JSON class data on success, or error message on failure
     using Callback = std::function<void(bool ok, const wxString& text)>;
     
-    
-    // Use when reporting back to GUI
-    // ok     - true if the data was fetched and parsed
-    // result - the parsed classes (empty if ok is false)
-    // error  - message to show user if ok is false
-    using ClassesCallback = std::function<void(bool ok, const SearchResult& result, const wxString& error)>;
-    
     // Sets up event handler
     SchoolApi();
     
     // What the GUI calls
-    // Returns immediately, done is called later when API steps finish
-    void FetchClasses(const wxString& term, const wxString& courseNumber, ClassesCallback done);
+    // Removed the callback
+    // Returns immediately
+    // When all steps finish, an EVT_CLASSES_LOADED event is posted
+    void FetchClasses(const wxString& term, const wxString& courseNumber);
     
 private:
     // Sends ONE request (GET, or POST if postBody is non-empty)
@@ -49,8 +69,6 @@ private:
     
     //Keeps current request alive
     wxWebRequest m_req;
-    
-    wxString m_setCookie; 
     
     // Code ro run wen current request finishes
     Callback m_onOk;

@@ -29,6 +29,10 @@ Fetch::Fetch(wxWindow* parent) : wxPanel(parent)
     fetchButton->Bind(wxEVT_BUTTON, &Fetch::OnFetchClicked, this);
     // Pressing enter in text-box starts a fetch
     courseInput->Bind(wxEVT_TEXT_ENTER, &Fetch::OnFetchClicked, this);
+    
+    // Listen for the result of any FetchClasses call
+    // Runs OnClasses whenever a ClassesEvent is posted to the app
+    wxTheApp->Bind(EVT_CLASSES_LOADED, &Fetch::OnClasses, this);
 }
 
 void Fetch::ClearResults()
@@ -74,28 +78,32 @@ void Fetch::OnFetchClicked(wxCommandEvent& event)
     fetchOutput->SetValue("Fetching...");
     ClearResults();
     
-    m_banner.FetchClasses("202640", courseNumber,
-        [this](bool ok, const SearchResult& result, const wxString& error)
-        {
-            fetchButton->Enable();
+    // Returns immediately, answer arrives later in OnClasses
+    m_banner.FetchClasses("202710", courseNumber);
+}
 
-            // Network Failure
-            if (!ok)
-            {
-                fetchOutput->SetValue("Fetch Failed: \n" + error);
-                return;
-            }
-            
-            // Request worked and JSON parsed but no classes matched
-            if (result.sections.empty())
-            {
-                fetchOutput->SetValue("No Classes Found");
-                return;
-            }
-        
-            wxString status = wxString::Format("Found %d section(s)", result.totalCount);
-            fetchOutput->SetValue(status);
-        
-            ShowResults(result);
-        });
+void Fetch::OnClasses(ClassesEvent& evt)
+{
+    fetchButton->Enable();
+
+    // Network Failure
+    if (!evt.Ok())
+    {
+        fetchOutput->SetValue("Fetch Failed");
+        return;
+    }
+    
+    const SearchResult& result = evt.Result();
+    
+    // Request worked and JSON parsed but no classes matched
+    if (result.sections.empty())
+    {
+        fetchOutput->SetValue("No Classes Found");
+        return;
+    }
+
+    wxString status = wxString::Format("Found %d section(s)", result.totalCount);
+    fetchOutput->SetValue(status);
+
+    ShowResults(result);
 }

@@ -2,8 +2,7 @@
 //  
 
 #include "course_card.h"
-#include "wx_text.h"
-// ^ Thats gonna have the formatting stuff
+
 
 // Creates a one-line description of when the section meets
 // No meetings - "TBA"

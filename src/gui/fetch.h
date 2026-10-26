@@ -12,6 +12,7 @@ public:
 
 private:
     void OnFetchClicked(wxCommandEvent& event);
+    void OnClasses(ClassesEvent& evt);
 
     wxButton* fetchButton;
     wxTextCtrl* fetchOutput;
