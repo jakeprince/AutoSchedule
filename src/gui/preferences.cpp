@@ -1,4 +1,5 @@
 #include "preferences.h"
+#include "fetch.h"
 #include <wx/editlbox.h>
 #include <wx/tglbtn.h>
 #include <wx/spinctrl.h>
@@ -123,6 +124,12 @@ Preferences::Preferences(wxWindow* parent) : wxScrolledWindow(parent, wxID_ANY, 
 	credits->Add(maxCredits, 0, wxALIGN_CENTER_VERTICAL);
 	credits->Add(creditsRight, 0, wxALIGN_CENTER_VERTICAL);
 	sizer->Add(credits, 0, wxLEFT | wxTOP | wxRIGHT, FromDIP(DIST));
+
+	wxStaticBoxSizer* classSizer = new wxStaticBoxSizer(wxHORIZONTAL, this, "");
+	Fetch* classSearch = new Fetch(this);
+	classSearch->SetMinSize(FromDIP(wxSize(-1, 400)));
+	classSizer->Add(classSearch, 1, wxEXPAND);
+	sizer->Add(classSizer, 0, wxEXPAND| wxLEFT | wxTOP | wxRIGHT, FromDIP(DIST));
 
 
 	SetSizer(sizer);

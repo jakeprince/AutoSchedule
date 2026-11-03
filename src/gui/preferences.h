@@ -8,5 +8,4 @@ class Preferences : public wxScrolledWindow
 {
 public:
 	Preferences(wxWindow* parent);
-	
 };

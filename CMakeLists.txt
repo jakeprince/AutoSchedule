@@ -17,8 +17,10 @@ add_executable(AutoSchedule WIN32 MACOSX_BUNDLE
 	src/gui/dashboard.cpp
 	src/gui/fetch.cpp
 	src/gui/courses.cpp
+	src/gui/group.cpp
 	src/gui/preferences.cpp
     src/gui/course_card.cpp
+	src/gui/calendar.cpp
 	src/services/school_api.cpp
     src/services/parsing.cpp
 )
