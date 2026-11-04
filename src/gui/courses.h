@@ -9,8 +9,9 @@
 class Courses : public wxScrolledWindow
 {
 public:
-	Courses(wxWindow* parent, std::vector<std::vector<Course>> initial);
+	Courses(wxWindow* parent, std::vector<std::vector<Course>>& coursePriorities);
 
 private:
 	std::vector<Group*> groups;
+	std::vector<std::vector<Course>>& coursePriorities;
 };

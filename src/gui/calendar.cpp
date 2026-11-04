@@ -1,13 +1,14 @@
 #include "calendar.h"
 #include <wx/choice.h>
 
-Calendar::Calendar(wxWindow* parent) : wxPanel(parent)
+Calendar::Calendar(wxWindow* parent, std::vector<std::vector<Course>>& schedules, int deflt) : wxPanel(parent), schedules(schedules)
 {
 	wxBoxSizer* controls = new wxBoxSizer(wxHORIZONTAL);
 	wxArrayString dropLabels;
 	for (int i = 0; i < schedules.size(); i++) dropLabels.Add("Schedule " + std::to_string(i + 1));
 	schedChoice = new wxChoice(this, wxID_ANY, wxDefaultPosition, wxDefaultSize, dropLabels);
-	schedChoice->SetSelection(0);
+	schedChoice->SetSelection(deflt);
+	schedChoice->Bind(wxEVT_CHOICE, &Calendar::OnScheduleChange, this);
 	controls->Add(schedChoice, 1, wxEXPAND);
 	wxButton* regi = new wxButton(this, wxID_ANY, "Register");
 	controls->Add(regi, 0, wxALIGN_CENTER_VERTICAL);
@@ -16,11 +17,8 @@ Calendar::Calendar(wxWindow* parent) : wxPanel(parent)
 	view->CreateGrid(40, 5);
 	const std::string days[] = { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday" };
 	for (int i = 0; i < 5; i++) view->SetColLabelValue(i, days[i]);
-	const std::string times[] = {":00", ":15", ":30", ":45"};
-	for (int i = 0; i < 40; i++) {
-		std::string labelStr = std::to_string(((i/4 + 8) + 11) % 12 + 1) + times[i % 4];
-		view->SetRowLabelValue(i, labelStr);
-	}
+	setSchedule(deflt);
+	
 	view->EnableEditing(false);
 	view->DisableDragRowSize();
 	view->DisableDragColSize();
@@ -42,7 +40,7 @@ Calendar::Calendar(wxWindow* parent) : wxPanel(parent)
 	calSizer->SetSizeHints(this);
 }
 
-void Calendar::loadSchedules(const std::vector<std::vector<Course>>& schedules, int deflt) {
+void Calendar::loadSchedules(int deflt) {
 	Calendar::schedules = schedules;
 	wxArrayString dropLabels;
 	for (int i = 0; i < schedules.size(); i++) dropLabels.Add("Schedule " + std::to_string(i + 1));
@@ -53,6 +51,7 @@ void Calendar::loadSchedules(const std::vector<std::vector<Course>>& schedules, 
 
 void Calendar::setSchedule(int scheduleNum) {
 	if (scheduleNum >= schedules.size()) return;
+	resetCal();
 	std::vector<Course> schedule = schedules[scheduleNum];
 	
 	for (Course course : schedule) {
@@ -65,4 +64,19 @@ void Calendar::setSchedule(int scheduleNum) {
 			view->SetCellValue(start, meeting.day, course.title + "\n" + course.subject + " " + course.number/* + "\n" + meeting.building + " " + meeting.room*/);
 		}
 	}
+}
+
+void Calendar::resetCal() {
+	if (view->GetNumberRows() > 0) view->DeleteRows(0, view->GetNumberRows());
+	view->AppendRows(40);
+
+	const std::string times[] = { ":00", ":15", ":30", ":45" };
+	for (int i = 0; i < 40; i++) {
+		std::string labelStr = std::to_string(((i / 4 + 8) + 11) % 12 + 1) + times[i % 4];
+		view->SetRowLabelValue(i, labelStr);
+	}
+}
+
+void Calendar::OnScheduleChange(wxCommandEvent& event) {
+	setSchedule(event.GetSelection());
 }

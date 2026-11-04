@@ -11,6 +11,5 @@ public:
 	Group(wxWindow* parent, std::vector<Course> priorities);
 
 private:
-	std::vector<Course> priorities;
 	std::vector<wxButton*> buttons;
 };

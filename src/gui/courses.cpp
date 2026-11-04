@@ -1,11 +1,11 @@
 #include "courses.h"
 #include "group.h"
 
-Courses::Courses(wxWindow* parent, std::vector<std::vector<Course>> initial) : wxScrolledWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxVSCROLL)
+Courses::Courses(wxWindow* parent, std::vector<std::vector<Course>>& coursePriorities) : wxScrolledWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxVSCROLL), coursePriorities(coursePriorities)
 {
 	wxStaticBoxSizer* sizer = new wxStaticBoxSizer(wxVERTICAL, this, "");
 
-	for (std::vector<Course> group : initial) {
+	for (std::vector<Course> group : coursePriorities) {
 		groups.push_back(new Group(sizer->GetStaticBox(), group));
 	}
 	for (Group* group : groups) {

@@ -9,17 +9,21 @@
 class Calendar : public wxPanel
 {
 public:
-	Calendar(wxWindow* parent);
-	void loadSchedules(const std::vector<std::vector<Course>>& schedules, int deflt);
+	Calendar(wxWindow* parent, std::vector<std::vector<Course>>& schedules, int deflt = 0);
+	void loadSchedules(int deflt = 0);
 
 private:
-	std::vector<std::vector<Course>> schedules;
+	std::vector<std::vector<Course>>& schedules;
 	void setSchedule(int scheduleNum);
 	wxGrid* view;
 	std::unordered_map<wxString, wxColour> colors = {
 		{"CS", wxColour(50, 120, 200)},
 		{"MAT", wxColour(60, 160, 90)},
-		{"ENG", wxColour(120, 50, 80)}
+		{"ENG", wxColour(120, 50, 80)},
+		{"UC", wxColour(45, 32, 150)}
 	};
 	wxChoice* schedChoice;
+	void resetCal();
+
+	void OnScheduleChange(wxCommandEvent& event);
 };
