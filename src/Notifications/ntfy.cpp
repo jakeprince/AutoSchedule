@@ -4,6 +4,7 @@
 #include "ntfy.h"
 #include <wx/config.h>
 #include <random>
+#include <string_view>
 
 namespace
 {
