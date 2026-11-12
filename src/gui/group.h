@@ -3,7 +3,7 @@
 #include <wx/wx.h>
 #include <wx/scrolwin.h>
 #include <vector>
-#include "section.h"
+#include "structures.h"
 
 class Group : public wxScrolledWindow
 {

@@ -55,7 +55,7 @@ void Calendar::setSchedule(int scheduleNum) {
 	std::vector<Course> schedule = schedules[scheduleNum];
 	
 	for (Course course : schedule) {
-		for (Meet meeting : course.meetings) {
+		for (Meeting meeting : course.meetings) {
 			int start = (meeting.start - 8 * 60) / 15;
 			int end = (meeting.end - 8 * 60 + 14) / 15;
 

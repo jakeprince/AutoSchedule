@@ -4,11 +4,12 @@
 #include "course_card.h"
 
 
+
 // Creates a one-line description of when the section meets
 // No meetings - "TBA"
 // Meeting but no days - "Online"
 // Else - "MWF 0900-0950" - **need to format time later**
-static wxString MeetingSummary(const Section& section)
+static wxString MeetingSummary(const Course& section)
 {
     if (section.meetings.empty())
     {
@@ -21,19 +22,15 @@ static wxString MeetingSummary(const Section& section)
         {
             summary << "; ";
         }
-        if (meeting.days.empty())
-        {
-            summary << "Online";
-        }
         else
         {
-            summary << meeting.days << " " << meeting.beginTime << "-" << meeting.endTime;
+            summary << meeting.day << " " << meeting.start << "-" << meeting.end;
         }
     }
     return summary;
 }
 
-CourseCard::CourseCard(wxWindow* parent, const Section& section)
+CourseCard::CourseCard(wxWindow* parent, const Course& section)
     : wxPanel(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxBORDER_SIMPLE), courseSection(section)
 {
     // Gonna need to use wx_text method to format the session.title
@@ -44,12 +41,12 @@ CourseCard::CourseCard(wxWindow* parent, const Section& section)
     // Don't seem to need to format any of this, works as is
     wxStaticText* idLabel = new wxStaticText(this, wxID_ANY,
                 wxString::Format("%s %s  |  CRN %s  |  %d credits",
-                        section.subject, section.courseNumber, section.crn, section.credits));
+                        section.subject, section.number, section.crn, section.credits));
     
     wxStaticText* meetsLabel = new wxStaticText(this, wxID_ANY, MeetingSummary(section));
     
     wxStaticText* teachLabel = new wxStaticText(this, wxID_ANY,
-                                                wxString::Format("%s  |  %s", section.instructor, section.instructionalMethod));
+                                                wxString::Format("%s  |  %s", section.instructor, section.modality));
     
     wxStaticText* seatsLabel = new wxStaticText(this, wxID_ANY,
                                                 wxString::Format("Seats: %d open of %d%s", section.seatsAvailable, section.maxEnrollment,

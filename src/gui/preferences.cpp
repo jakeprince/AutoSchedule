@@ -4,7 +4,9 @@
 #include <wx/tglbtn.h>
 #include <wx/spinctrl.h>
 
-Preferences::Preferences(wxWindow* parent, Settings& initial) : wxScrolledWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxVSCROLL), settings(initial)
+wxDEFINE_EVENT(EVT_PREFERENCES_UPDATED, wxCommandEvent);
+
+Preferences::Preferences(wxWindow* parent, Prefs& initial) : wxScrolledWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxVSCROLL), settings(initial)
 {
 	wxBoxSizer* sizer = new wxBoxSizer(wxVERTICAL);
 	int DIST = 8;
@@ -13,6 +15,7 @@ Preferences::Preferences(wxWindow* parent, Settings& initial) : wxScrolledWindow
 	wxStaticText* startTimeLabel = new wxStaticText(this, wxID_ANY, "Do not schedule classes that start before ");
 	startTimeLabel->SetFont(startTimeLabel->GetFont().Scale(1.25));
 	wxTimePickerCtrl* startTimePicker = new wxTimePickerCtrl(this, wxID_ANY, settings.startTime);
+	startTimePicker->Bind(wxEVT_TIME_CHANGED, &Preferences::OnStartTime, this);
 	startTime->Add(startTimeLabel, 0, wxALIGN_CENTER_VERTICAL);
 	startTime->Add(startTimePicker, 0, wxALIGN_CENTER_VERTICAL);
 	sizer->Add(startTime, 0, wxLEFT | wxTOP | wxRIGHT, FromDIP(DIST));
@@ -128,7 +131,13 @@ Preferences::Preferences(wxWindow* parent, Settings& initial) : wxScrolledWindow
 	credits->Add(creditsRight, 0, wxALIGN_CENTER_VERTICAL);
 	sizer->Add(credits, 0, wxLEFT | wxTOP | wxRIGHT, FromDIP(DIST));
 
-	wxStaticBoxSizer* classSizer = new wxStaticBoxSizer(wxHORIZONTAL, this, "");
+	wxStaticBoxSizer* classSizer = new wxStaticBoxSizer(wxVERTICAL, this, "");
+	wxStaticText* classesLabel = new wxStaticText(this, wxID_ANY, "I have already registered these classes:");
+	classesLabel->SetFont(classesLabel->GetFont().Scale(1.25));
+	classSizer->Add(classesLabel);
+	wxEditableListBox* registeredClasses = new wxEditableListBox(this, wxID_ANY, "", wxDefaultPosition, wxDefaultSize, wxEL_ALLOW_DELETE | wxEL_NO_REORDER);
+	registeredClasses->SetStrings(coursesToStrings(settings.classes));
+	classSizer->Add(registeredClasses, 0, wxEXPAND);
 	Fetch* classSearch = new Fetch(this);
 	classSearch->SetMinSize(FromDIP(wxSize(-1, 400)));
 	classSizer->Add(classSearch, 1, wxEXPAND);
@@ -138,4 +147,20 @@ Preferences::Preferences(wxWindow* parent, Settings& initial) : wxScrolledWindow
 	SetSizer(sizer);
 	SetScrollRate(0, FromDIP(10));
 	//SetMinSize(FromDIP(wxSize(300, 100)));
+}
+
+wxArrayString Preferences::coursesToStrings(std::vector<Course> classes) {
+	wxArrayString ret;
+	for (Course crs : classes) {
+		ret.Add(crs.subject + " " + crs.number + ": " + crs.title);
+	}
+	return ret;
+}
+
+void Preferences::OnStartTime(wxDateEvent& event) {
+	settings.startTime = event.GetDate();
+	wxLogMessage(settings.startTime.FormatISOTime());
+	wxCommandEvent evt(EVT_PREFERENCES_UPDATED, GetId());
+	evt.SetEventObject(this);
+	ProcessWindowEvent(evt);
 }

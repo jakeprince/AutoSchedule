@@ -3,7 +3,7 @@
 #include <wx/grid.h>
 #include <vector>
 #include <unordered_map>
-#include "section.h"
+#include "structures.h"
 
 
 class Calendar : public wxPanel
