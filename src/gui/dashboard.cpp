@@ -1,11 +1,10 @@
 #include "dashboard.h"
-#include "fetch.h"
+#include "calendar.h"
 #include "courses.h"
-#include "preferences.h"
 #include "app/tray.h"
 #include <wx/notebook.h>
 
-Dashboard::Dashboard() : wxFrame(NULL, wxID_ANY, "AutoSchedule")
+Dashboard::Dashboard(Settings& settings, std::vector<std::vector<Course>>& schedules) : wxFrame(NULL, wxID_ANY, "AutoSchedule")
 {
     wxMenu* menuFile = new wxMenu;
     menuFile->Append(wxID_ABOUT, "About");
@@ -24,17 +23,17 @@ Dashboard::Dashboard() : wxFrame(NULL, wxID_ANY, "AutoSchedule")
 
     wxPanel* parentPanel = new wxPanel(this);
 
-    Fetch* fetchPanel = new Fetch(parentPanel);
+    Calendar* calPanel = new Calendar(parentPanel, schedules);
 
     wxNotebook* inputPanel = new wxNotebook(parentPanel, wxID_ANY);
-    Courses* courses = new Courses(inputPanel);
+    Courses* courses = new Courses(inputPanel, schedules);
     inputPanel->AddPage(courses, "Course Priorities");
-    Preferences* preferences = new Preferences(inputPanel);
+    Preferences* preferences = new Preferences(inputPanel, settings);
     inputPanel->AddPage(preferences, "Schedule Preferences");
 
     
     wxBoxSizer* parentSizer = new wxBoxSizer(wxHORIZONTAL);
-    parentSizer->Add(fetchPanel, 1, wxEXPAND);
+    parentSizer->Add(calPanel, 1, wxEXPAND);
     parentSizer->Add(inputPanel, 1, wxEXPAND);
     parentPanel->SetSizer(parentSizer);
     SetMinClientSize(FromDIP(wxSize(875, 425)));

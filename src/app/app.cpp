@@ -1,18 +1,11 @@
-#include <wx/wx.h>
+#include "app.h"
 #include "../gui/dashboard.h"
-
-
-class AutoSchedule : public wxApp
-{
-public:
-    virtual bool OnInit();
-};
 
 wxIMPLEMENT_APP(AutoSchedule);
 
 bool AutoSchedule::OnInit()
 {
-    Dashboard* frame = new Dashboard();
+    Dashboard* frame = new Dashboard(preferences, schedules);
     frame->Show(true);
     return true;
 }

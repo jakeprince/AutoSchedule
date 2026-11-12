@@ -1,9 +1,10 @@
 #include "preferences.h"
+#include "fetch.h"
 #include <wx/editlbox.h>
 #include <wx/tglbtn.h>
 #include <wx/spinctrl.h>
 
-Preferences::Preferences(wxWindow* parent) : wxScrolledWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxVSCROLL)
+Preferences::Preferences(wxWindow* parent, Settings& initial) : wxScrolledWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxVSCROLL), settings(initial)
 {
 	wxBoxSizer* sizer = new wxBoxSizer(wxVERTICAL);
 	int DIST = 8;
@@ -11,7 +12,7 @@ Preferences::Preferences(wxWindow* parent) : wxScrolledWindow(parent, wxID_ANY, 
 	wxStaticBoxSizer* startTime = new wxStaticBoxSizer(wxHORIZONTAL, this, "");
 	wxStaticText* startTimeLabel = new wxStaticText(this, wxID_ANY, "Do not schedule classes that start before ");
 	startTimeLabel->SetFont(startTimeLabel->GetFont().Scale(1.25));
-	wxTimePickerCtrl* startTimePicker = new wxTimePickerCtrl(this, wxID_ANY, wxDateTime(0, 0, 0));
+	wxTimePickerCtrl* startTimePicker = new wxTimePickerCtrl(this, wxID_ANY, settings.startTime);
 	startTime->Add(startTimeLabel, 0, wxALIGN_CENTER_VERTICAL);
 	startTime->Add(startTimePicker, 0, wxALIGN_CENTER_VERTICAL);
 	sizer->Add(startTime, 0, wxLEFT | wxTOP | wxRIGHT, FromDIP(DIST));
@@ -19,7 +20,7 @@ Preferences::Preferences(wxWindow* parent) : wxScrolledWindow(parent, wxID_ANY, 
 	wxStaticBoxSizer* endTime = new wxStaticBoxSizer(wxHORIZONTAL, this, "");
 	wxStaticText* endTimeLabel = new wxStaticText(this, wxID_ANY, "Do not schedule classes that end after ");
 	endTimeLabel->SetFont(endTimeLabel->GetFont().Scale(1.25));
-	wxTimePickerCtrl* endTimePicker = new wxTimePickerCtrl(this, wxID_ANY, wxDateTime(23, 59, 59));
+	wxTimePickerCtrl* endTimePicker = new wxTimePickerCtrl(this, wxID_ANY, settings.endTime);
 	endTime->Add(endTimeLabel, 0, wxALIGN_CENTER_VERTICAL);
 	endTime->Add(endTimePicker, 0, wxALIGN_CENTER_VERTICAL);
 	sizer->Add(endTime, 0, wxLEFT | wxTOP | wxRIGHT, FromDIP(DIST));
@@ -28,7 +29,7 @@ Preferences::Preferences(wxWindow* parent) : wxScrolledWindow(parent, wxID_ANY, 
 	wxStaticText* bannedLabel = new wxStaticText(this, wxID_ANY, "Do not schedule classes taught by these professors:");
 	bannedLabel->SetFont(bannedLabel->GetFont().Scale(1.25));
 	wxEditableListBox* bannedBox = new wxEditableListBox(this, wxID_ANY, "");
-	bannedBox->SetStrings({ "Chad Waters (hypothetical)" });
+	bannedBox->SetStrings(settings.bannedProfs);
 	banned->Add(bannedLabel, 0, wxALIGN_CENTER_HORIZONTAL);
 	banned->Add(bannedBox, 0, wxALIGN_CENTER_HORIZONTAL | wxTOP, FromDIP(5));
 	sizer->Add(banned, 0, wxLEFT | wxTOP | wxRIGHT, FromDIP(DIST));
@@ -41,6 +42,7 @@ Preferences::Preferences(wxWindow* parent) : wxScrolledWindow(parent, wxID_ANY, 
 	campuses.Add("Hickory");
 	campuses.Add("Online");
 	wxRadioBox* campusRadio = new wxRadioBox(this, wxID_ANY, "", wxDefaultPosition, wxDefaultSize, campuses, 1, wxRA_SPECIFY_ROWS);
+	campusRadio->SetStringSelection(settings.campus);
 	campus->Add(campusLabel, 0, wxALIGN_CENTER_HORIZONTAL);
 	campus->Add(campusRadio, 0, wxALIGN_CENTER_HORIZONTAL | wxTOP, FromDIP(5));
 	sizer->Add(campus, 0, wxLEFT | wxTOP | wxRIGHT, FromDIP(DIST));
@@ -50,11 +52,13 @@ Preferences::Preferences(wxWindow* parent) : wxScrolledWindow(parent, wxID_ANY, 
 	modeLabel->SetFont(modeLabel->GetFont().Scale(1.25));
 	wxBoxSizer* modeCheck = new wxBoxSizer(wxHORIZONTAL);
 	wxCheckBox* personBox = new wxCheckBox(this, wxID_ANY, "In-Person");
-	personBox->SetValue(true);
+	personBox->SetValue(settings.modalities[0]);
 	modeCheck->Add(personBox);
 	wxCheckBox* hybridBox = new wxCheckBox(this, wxID_ANY, "Hybrid");
+	hybridBox->SetValue(settings.modalities[1]);
 	modeCheck->Add(hybridBox);
 	wxCheckBox* onlineBox = new wxCheckBox(this, wxID_ANY, "Online");
+	onlineBox->SetValue(settings.modalities[2]);
 	modeCheck->Add(onlineBox);
 	mode->Add(modeLabel, 0, wxALIGN_CENTER_HORIZONTAL);
 	mode->Add(modeCheck, 0, wxALIGN_CENTER_HORIZONTAL | wxTOP, FromDIP(5));
@@ -69,19 +73,19 @@ Preferences::Preferences(wxWindow* parent) : wxScrolledWindow(parent, wxID_ANY, 
 	daysToggle->Add(daysTop);
 	//daysToggle->Add(daysBot);
 	wxToggleButton* mon = new wxToggleButton(this, wxID_ANY, "Monday");
-	mon->SetValue(true);
+	mon->SetValue(settings.days[0]);
 	daysTop->Add(mon);
 	wxToggleButton* tue = new wxToggleButton(this, wxID_ANY, "Tuesday");
-	tue->SetValue(true);
+	tue->SetValue(settings.days[1]);
 	daysTop->Add(tue);
 	wxToggleButton* wed = new wxToggleButton(this, wxID_ANY, "Wednesday");
-	wed->SetValue(true);
+	wed->SetValue(settings.days[2]);
 	daysTop->Add(wed);
 	wxToggleButton* thu = new wxToggleButton(this, wxID_ANY, "Thursday");
-	thu->SetValue(true);
+	thu->SetValue(settings.days[3]);
 	daysTop->Add(thu);
 	wxToggleButton* fri = new wxToggleButton(this, wxID_ANY, "Friday");
-	fri->SetValue(true);
+	fri->SetValue(settings.days[4]);
 	daysTop->Add(fri);
 	//wxToggleButton* sat = new wxToggleButton(this, wxID_ANY, "Saturday");
 	//daysBot->Add(sat);
@@ -98,7 +102,7 @@ Preferences::Preferences(wxWindow* parent) : wxScrolledWindow(parent, wxID_ANY, 
 	numClassesRight->SetFont(numClassesRight->GetFont().Scale(1.25));
 	wxSpinCtrl* numClassesSpinner = new wxSpinCtrl(this, wxID_ANY);
 	numClassesSpinner->SetRange(1, 12);
-	numClassesSpinner->SetValue(12);
+	numClassesSpinner->SetValue(settings.numClasses);
 	numClasses->Add(numClassesLeft, 0, wxALIGN_CENTER_VERTICAL);
 	numClasses->Add(numClassesSpinner, 0, wxALIGN_CENTER_VERTICAL);
 	numClasses->Add(numClassesRight, 0, wxALIGN_CENTER_VERTICAL);
@@ -115,14 +119,20 @@ Preferences::Preferences(wxWindow* parent) : wxScrolledWindow(parent, wxID_ANY, 
 	wxSpinCtrl* maxCredits = new wxSpinCtrl(this, wxID_ANY);
 	minCredits->SetRange(1, 30);
 	maxCredits->SetRange(1, 30);
-	minCredits->SetValue(1);
-	maxCredits->SetValue(18);
+	minCredits->SetValue(settings.minCredits);
+	maxCredits->SetValue(settings.maxCredits);
 	credits->Add(creditsLeft, 0, wxALIGN_CENTER_VERTICAL);
 	credits->Add(minCredits, 0, wxALIGN_CENTER_VERTICAL);
 	credits->Add(creditsCenter, 0, wxALIGN_CENTER_VERTICAL);
 	credits->Add(maxCredits, 0, wxALIGN_CENTER_VERTICAL);
 	credits->Add(creditsRight, 0, wxALIGN_CENTER_VERTICAL);
 	sizer->Add(credits, 0, wxLEFT | wxTOP | wxRIGHT, FromDIP(DIST));
+
+	wxStaticBoxSizer* classSizer = new wxStaticBoxSizer(wxHORIZONTAL, this, "");
+	Fetch* classSearch = new Fetch(this);
+	classSearch->SetMinSize(FromDIP(wxSize(-1, 400)));
+	classSizer->Add(classSearch, 1, wxEXPAND);
+	sizer->Add(classSizer, 0, wxEXPAND| wxLEFT | wxTOP | wxRIGHT, FromDIP(DIST));
 
 
 	SetSizer(sizer);

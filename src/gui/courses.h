@@ -1,9 +1,17 @@
 #pragma once
 
 #include <wx/wx.h>
+#include <wx/scrolwin.h>
+#include <vector>
+#include "section.h"
+#include "group.h"
 
-class Courses : public wxPanel
+class Courses : public wxScrolledWindow
 {
 public:
-	Courses(wxWindow* parent);
+	Courses(wxWindow* parent, std::vector<std::vector<Course>>& coursePriorities);
+
+private:
+	std::vector<Group*> groups;
+	std::vector<std::vector<Course>>& coursePriorities;
 };

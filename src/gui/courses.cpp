@@ -1,6 +1,20 @@
 #include "courses.h"
+#include "group.h"
 
-Courses::Courses(wxWindow* parent) : wxPanel(parent)
+Courses::Courses(wxWindow* parent, std::vector<std::vector<Course>>& coursePriorities) : wxScrolledWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxVSCROLL), coursePriorities(coursePriorities)
 {
+	wxStaticBoxSizer* sizer = new wxStaticBoxSizer(wxVERTICAL, this, "");
 
+	for (std::vector<Course> group : coursePriorities) {
+		groups.push_back(new Group(sizer->GetStaticBox(), group));
+	}
+	for (Group* group : groups) {
+		sizer->Add(group, 0, wxEXPAND);
+	}
+
+	wxButton* newGroup = new wxButton(sizer->GetStaticBox(), wxID_ANY, "New Group", wxDefaultPosition, wxSize(70, 35));
+	sizer->Add(newGroup, 0, wxALIGN_CENTER);
+
+	SetSizer(sizer);
+	SetScrollRate(0, FromDIP(10));
 }
