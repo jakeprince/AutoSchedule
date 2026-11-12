@@ -48,7 +48,7 @@ void Fetch::ShowResults(const SearchResult& result)
     // Freeze stops repainting until thaw
     resultsArea->Freeze();
     resultsSizer->Clear(true);
-    for (const Section& section : result.sections)
+    for (const Course& section : result.sections)
     {
         CourseCard* card = new CourseCard(resultsArea, section);
         resultsSizer->Add(card, 0, wxEXPAND | wxALL, 4);

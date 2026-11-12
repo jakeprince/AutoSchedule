@@ -4,7 +4,7 @@
 #include "app/tray.h"
 #include <wx/notebook.h>
 
-Dashboard::Dashboard(Settings& settings, std::vector<std::vector<Course>>& schedules) : wxFrame(NULL, wxID_ANY, "AutoSchedule")
+Dashboard::Dashboard(Prefs& settings, std::vector<std::vector<Course>>& schedules) : wxFrame(NULL, wxID_ANY, "AutoSchedule")
 {
     wxMenu* menuFile = new wxMenu;
     menuFile->Append(wxID_ABOUT, "About");

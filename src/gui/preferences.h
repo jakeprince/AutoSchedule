@@ -4,26 +4,20 @@
 #include <wx/scrolwin.h>
 #include <wx/timectrl.h>
 #include <vector>
-#include "section.h"
+#include "structures.h"
+#include <wx/event.h>
+#include <wx/dateevt.h>
 
 
-struct Settings {
-	wxDateTime startTime;
-	wxDateTime endTime;
-	wxArrayString bannedProfs;
-	wxString campus; // Either Boone, Hickory, or Online
-	bool modalities[3]; // 0: In-Person, 1: Hybrid, 2: Online
-	bool days[5]; // 0: Monday, 1: Tuesday, 2: Wednesday, 3: Thursday, 4: Friday
-	int numClasses;
-	int minCredits;
-	int maxCredits;
-	std::vector<Course> classes; // Already registered classes
-};
+wxDECLARE_EVENT(EVT_PREFERENCES_UPDATED, wxCommandEvent);
 
 class Preferences : public wxScrolledWindow
 {
 public:
-	Preferences(wxWindow* parent, Settings& initial);
+	Preferences(wxWindow* parent, Prefs& initial);
 private:
-	Settings& settings;
+	Prefs& settings;
+	wxArrayString coursesToStrings(std::vector<Course> classes);
+
+	void OnStartTime(wxDateEvent& event);
 };

@@ -4,14 +4,15 @@
 #pragma once
 #include <wx/wx.h>
 #include "services/parsing.h"
+#include "structures.h"
 
 class CourseCard : public wxPanel
 {
 public:
-    CourseCard(wxWindow* parent, const Section& section);
+    CourseCard(wxWindow* parent, const Course& section);
     
     // full data of card
-    const Section& GetSection() const { return courseSection;}
+    const Course& GetSection() const { return courseSection;}
 private:
-    Section courseSection;
+    Course courseSection;
 };

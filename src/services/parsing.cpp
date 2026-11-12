@@ -37,22 +37,22 @@ void from_json(const json& meetingTimeJson, Meeting& meeting)
 {
     // the "" fallback means null or missing value
     // having std::string in <> chooses which type GetOr returns
-    meeting.beginTime = GetOr<std::string>(meetingTimeJson, "beginTime", "");
-    meeting.endTime   = GetOr<std::string>(meetingTimeJson, "endTime", "");
+    meeting.start     = std::stoi(GetOr<std::string>(meetingTimeJson, "beginTime", ""));
+    meeting.end       = std::stoi(GetOr<std::string>(meetingTimeJson, "endTime", ""));
     meeting.building  = GetOr<std::string>(meetingTimeJson, "building", "");
     meeting.room      = GetOr<std::string>(meetingTimeJson, "room", "");
-    meeting.startDate = GetOr<std::string>(meetingTimeJson, "startDate", "");
-    meeting.endDate   = GetOr<std::string>(meetingTimeJson, "endDate", "");
+    //meeting.startDate = GetOr<std::string>(meetingTimeJson, "startDate", "");
+    //meeting.endDate   = GetOr<std::string>(meetingTimeJson, "endDate", "");
     
     
     // checks the boolean in the JSON, false is the fallback if any of them are empty or null
-    if (GetOr<bool>(meetingTimeJson, "sunday", false)) meeting.days += 'U';
-    if (GetOr<bool>(meetingTimeJson, "monday", false)) meeting.days += 'M';
-    if (GetOr<bool>(meetingTimeJson, "tuesday", false)) meeting.days += 'T';
-    if (GetOr<bool>(meetingTimeJson, "wednesday", false)) meeting.days += 'W';
-    if (GetOr<bool>(meetingTimeJson, "thursday", false)) meeting.days += 'R';
-    if (GetOr<bool>(meetingTimeJson, "friday", false)) meeting.days += 'F';
-    if (GetOr<bool>(meetingTimeJson, "saturday", false)) meeting.days += 'S';
+    //if (GetOr<bool>(meetingTimeJson, "sunday", false)) meeting.days += 'U';
+    //if (GetOr<bool>(meetingTimeJson, "monday", false)) meeting.days += 'M';
+    //if (GetOr<bool>(meetingTimeJson, "tuesday", false)) meeting.days += 'T';
+    //if (GetOr<bool>(meetingTimeJson, "wednesday", false)) meeting.days += 'W';
+    //if (GetOr<bool>(meetingTimeJson, "thursday", false)) meeting.days += 'R';
+    //if (GetOr<bool>(meetingTimeJson, "friday", false)) meeting.days += 'F';
+    //if (GetOr<bool>(meetingTimeJson, "saturday", false)) meeting.days += 'S';
 
 }
 
@@ -60,13 +60,13 @@ void from_json(const json& meetingTimeJson, Meeting& meeting)
 // from_json for Section
 // nlohmann calls this when we .get<Section>()
 // sectionJson is the section object, and we fill in section
-void from_json(const json& sectionJson, Section& section)
+void from_json(const json& sectionJson, Course& section)
 {
     // Same format as above
-    section.crn                 = GetOr<std::string>(sectionJson, "courseReferenceNumber", "");
-    section.subject             = GetOr<std::string>(sectionJson, "subject", "");
-    section.courseNumber        = GetOr<std::string>(sectionJson, "courseNumber", "");
-    section.instructionalMethod = GetOr<std::string>(sectionJson, "instructionalMethodDescription", "");
+    section.crn      = GetOr<std::string>(sectionJson, "courseReferenceNumber", "");
+    section.subject  = GetOr<std::string>(sectionJson, "subject", "");
+    section.number   = GetOr<std::string>(sectionJson, "courseNumber", "");
+    section.modality = GetOr<std::string>(sectionJson, "instructionalMethodDescription", "");
     
     section.title = GetOr<std::string>(sectionJson, "courseTitle", "");
     
@@ -153,7 +153,7 @@ bool ParseSearchResult(const std::string& jsonText, SearchResult& resultOut, std
             // nlohmann sees we want a vector<Section> so it loops over the JSON array
             // calls the from_json(json, Sectio&) for each element
             // each of those section elements then calls the meeting version
-            parsedResult.sections = sectionsJson->get<std::vector<Section>>();
+            parsedResult.sections = sectionsJson->get<std::vector<Course>>();
         }
         resultOut = parsedResult;
         return true;
