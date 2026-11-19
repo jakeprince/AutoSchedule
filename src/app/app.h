@@ -1,6 +1,7 @@
 #include <wx/wx.h>
 #include "structures.h"
 #include <vector>
+#include <unordered_map>
 
 
 class AutoSchedule : public wxApp
@@ -62,4 +63,12 @@ private:
         {cs1440, cs2440, mat2240}
     };
     // For testing
+    std::vector<std::pair<int, std::vector<Class>>> priorities = {
+        {1, {{"Software Engineering", "5666", "CS"}, {"Capstone", "4800", "CS"}, {"Calculus I", "1110", "MAT"}}},
+        {1, {{"Linear Algebra", "2240", "MAT"}, {"Neural Networks", "5160", "CS"}, {"Applied Machine Learning", "4755", "CS"}, {"Deep Learning", "5700", "CS"}}},
+        {1, {{"Industrial Products", "2200", "IND"}, {"Visual Art", "3300", "VSA"}}},
+        {1, {{"Model Design", "4150", "CS"}, {"Technical Writing", "5300", "CS"}, {"English I", "2010", "ENG"}}}
+    };
+
+    std::unordered_map<Class, std::vector<Course>> availableSections;
 };

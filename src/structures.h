@@ -4,6 +4,7 @@
 #include <wx/datetime.h>
 #include <wx/arrstr.h>
 #include <vector>
+#include <wx/hashmap.h>
 
 struct Meeting {
 	int day;
@@ -45,6 +46,28 @@ struct Course {
 		section(section), credits(credits), maxEnrollment(maxEnrollment), enrollment(enrollment),
 		seatsAvailable(seatsAvailable), open(open), meetings(std::move(meetings)) {}
 };
+
+struct Class {
+	wxString title;
+	wxString number;
+	wxString subject;
+
+	bool operator==(const Class& other) const {
+		return (subject == other.subject) && (number == other.number);
+	}
+};
+
+namespace std {
+	template <>
+	struct hash<Class> {
+		size_t operator()(const Class& c) const {
+			const size_t numHash = wxStringHash{}(c.number);
+			const size_t subHash = wxStringHash{}(c.subject);
+			// Boost hash combine
+			return subHash ^ (numHash + 0x9e3779b9 + (subHash << 6) + (subHash >> 2));
+		}
+	};
+}
 
 struct Prefs {
 	wxDateTime startTime;

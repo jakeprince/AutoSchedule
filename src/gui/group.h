@@ -8,7 +8,7 @@
 class Group : public wxScrolledWindow
 {
 public:
-	Group(wxWindow* parent, std::vector<Course> priorities);
+	Group(wxWindow* parent, std::vector<Class> priorities);
 
 private:
 	std::vector<wxButton*> buttons;

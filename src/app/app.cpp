@@ -5,7 +5,7 @@ wxIMPLEMENT_APP(AutoSchedule);
 
 bool AutoSchedule::OnInit()
 {
-    Dashboard* frame = new Dashboard(preferences, schedules);
+    Dashboard* frame = new Dashboard(preferences, schedules, priorities);
     frame->Show(true);
     return true;
 }
