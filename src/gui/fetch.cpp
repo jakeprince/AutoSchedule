@@ -24,65 +24,91 @@ Fetch::Fetch(wxWindow* parent) : wxPanel(parent)
     this->SetSizer(fetchSizer);
     fetchSizer->SetSizeHints(this);
 
+    // Event hook ups
 
     // When button clicked, call OnFetchClicked
     fetchButton->Bind(wxEVT_BUTTON, &Fetch::OnFetchClicked, this);
     // Pressing enter in text-box starts a fetch
     courseInput->Bind(wxEVT_TEXT_ENTER, &Fetch::OnFetchClicked, this);
     
-    // Listen for the result of any FetchClasses call
-    // Runs OnClasses whenever a ClassesEvent is posted to the app
-    wxTheApp->Bind(EVT_CLASSES_LOADED, &Fetch::OnClasses, this);
+    // Listen for the result of any FetchSections call
+    // SchoolApi posts its results to the whole app (wxTheApp), so we bind there
+    // Runs OnSections whenever a SectionEvent is posted to the app
+    wxTheApp->Bind(EVT_SECTION_LOADED, &Fetch::OnSections, this);
 }
 
+
+// Removes every card from results area
 void Fetch::ClearResults()
 {
     // delete the card windows
     resultsSizer->Clear(true);
+    
     // Recompute scrollable size
     resultsArea->FitInside();
 }
 
+
+// Builds one card per section and shows in results area
 void Fetch::ShowResults(const SearchResult& result)
 {
     // Freeze stops repainting until thaw
+    // Without it screen can flicker
     resultsArea->Freeze();
+    
+    // Clear again just to be safe
     resultsSizer->Clear(true);
-    for (const Course& section : result.sections)
+    
+    for (const auto& entry : result.sections)
     {
-        CourseCard* card = new CourseCard(resultsArea, section);
-        resultsSizer->Add(card, 0, wxEXPAND | wxALL, 4);
+        for (const Course& course : entry.second)
+        {
+            CourseCard* card = new CourseCard(resultsArea, course);
+            resultsSizer->Add(card, 0, wxEXPAND | wxALL, 4);
+        }
     }
+    
+    
     resultsArea->FitInside();
     resultsArea->Layout();
+    
+    // resumes painting
     resultsArea->Thaw();
 }
 
 
+// Runs when fetch button is clicked or enter is pressed in input box
 void Fetch::OnFetchClicked(wxCommandEvent& event)
 {
-    // Reading what is in text box
-    wxString courseNumber = courseInput->GetValue();
-    // Trim off spaces from both ends
-    courseNumber.Trim(true).Trim(false);
-
-    // An empty course number would search every course in term, gotta prevent that
-    if (courseNumber.empty())
+    
+    // Ignore the click/enter is fetch is already running
+    if(!fetchButton->IsEnabled())
     {
-        fetchOutput->SetValue("Enter a course number first");
+        return;
+    }
+    
+    wxString subject, courseNumber;
+    
+    if (!SplitCourseInput(courseInput->GetValue(), subject, courseNumber))
+    {
+        // One generic message for any bad input
+        fetchOutput->SetValue("Enter a course like: C S 1440");
         return;
     }
     
     // Prevent a second fetch while one is running
     fetchButton->Disable();
     fetchOutput->SetValue("Fetching...");
+    
+    // Remove previous search's cards
     ClearResults();
     
+    
     // Returns immediately, answer arrives later in OnClasses
-    m_banner.FetchClasses("202710", courseNumber);
+    m_banner.FetchSections("202710", subject, courseNumber);
 }
 
-void Fetch::OnClasses(ClassesEvent& evt)
+void Fetch::OnSections(SectionEvent& evt)
 {
     fetchButton->Enable();
 

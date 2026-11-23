@@ -3,13 +3,18 @@
 
 #include "school_api.h"
 #include "../gui/dashboard.h"
+#include <cctype>
+#include <map>
+
 
 // The start of every Banner url
 static const wxString kBase = "https://bannerxe.appstate.edu/StudentRegistrationSsb/ssb/";
 
-// Creates the EVT_CLASSES_LOADED object that header declared
+
+// Creates the event objects
 // Don't add this anywhere else
-wxDEFINE_EVENT(EVT_CLASSES_LOADED, ClassesEvent);
+wxDEFINE_EVENT(EVT_SECTION_LOADED, SectionEvent);
+
 
 // Constructor
 SchoolApi::SchoolApi()
@@ -17,6 +22,73 @@ SchoolApi::SchoolApi()
     // Whenever we request state changes, call OnState function
     Bind(wxEVT_WEBREQUEST_STATE, &SchoolApi::OnState, this);
 }
+
+
+// %-encodes a string for use in URL/form body
+// For example: C S contains a space which is not accepted
+static wxString UrlEncode(const wxString& s)
+{
+    wxString out;
+    
+    // percent encoding works on bytes, not characters
+    const wxScopedCharBuffer utf8 = s.utf8_str();
+    
+    // size_t cause thats what length() returns
+    for (size_t i = 0; i < utf8.length(); ++i)
+    {
+        unsigned char c = (unsigned char)utf8[i];
+        
+        // Letters, digits, and - _ . ~ are always safe in a URL, copy them as-is
+        if (isalnum(c) || c == '-' || c == '_' || c == '.' || c == '~')
+        {
+            out += (char)c;
+            
+        }
+        else
+        {
+            // Everything else becomes %XX
+            // "%%" is a literal percent sign
+            // "%02X" is the byte as two uppercase hex digits, padded with a leading zero
+            out += wxString::Format("%%%02X", (unsigned)c);
+        }
+    }
+    
+    return out;
+}
+
+
+// maps what user might type to exact subject code
+// cs -> C S
+// CS -> C S
+static wxString NormalizeSubject(const wxString& subject)
+{
+    
+    // Left side is what user might type
+    // Right side is what banner needs
+    // Can add more as we find them
+    static const std::map<wxString, wxString> aliases =
+    {
+        {"CS", "C S"},
+        {"COMPSCI", "C S"},
+    };
+    
+    
+    // Removes spaces so stuff like "Comp Sci" still returns C S
+    wxString key = subject;
+    key.Replace(" ", "");
+    
+    // find() returns the match or aliases.end() if isn't one
+    auto it = aliases.find(key);
+    
+    // if found a match, return banner code
+    if (it != aliases.end())
+    {
+        return it->second;
+    }
+
+    return subject;
+}
+
 
 // Sends one request and remembers what to do when it finishes
 void SchoolApi::Send(const wxString& url, Callback onOk, Callback onFail, const wxString& postBody)
@@ -44,6 +116,7 @@ void SchoolApi::Send(const wxString& url, Callback onOk, Callback onFail, const 
     // OnState gets called when something changes
     m_req.Start();
 }
+
 
 // wxWidgets calls this as the request progresses
 void SchoolApi::OnState(wxWebRequestEvent& evt)
@@ -88,8 +161,14 @@ void SchoolApi::OnState(wxWebRequestEvent& evt)
     }
 }
 
-void SchoolApi::FetchClasses(const wxString& term, const wxString& courseNumber)
+
+// The POST, GET, parse, call done
+void SchoolApi::RunSearch(const wxString& term, const wxString& subject, const wxString& courseNumber, SearchCallback done, const wxString& campus, const wxString& instrMethod, const bool openSections)
 {
+    
+    // Turning user typed subject into subject accepted by banner
+    const wxString bannerSubject = NormalizeSubject(subject);
+    
     // sessionID only needs to be the same input for the POST and the GET
     // doesn't actually need to be anything specific
     // getting the UTC pretty much makes sure that it wont be the same as any other
@@ -99,15 +178,10 @@ void SchoolApi::FetchClasses(const wxString& term, const wxString& courseNumber)
     
     // Every failure reports the same way
     // Defined once so I dont have to repeat for each step
-    // Error text no longer travels in the event, so have to log it
-    auto fail = [](bool, const wxString& errorText)
+    auto fail = [done](bool, const wxString& errorText)
     {
         wxLogDebug("Banner request failed: %s", errorText);
-        
-        // QueueEvent gives the event to wx to deliver later on main thread
-        // wxTheApp comes from <wx/app.h> which is in <wx/wx.h>
-        // wxTheApp is the app.cpp
-        wxTheApp->QueueEvent(new ClassesEvent(false, SearchResult()));
+        done(false, SearchResult());
     };
     
     // [=] in each lambda essentially means "copy the variables I use into this piece of code so it can use them later"
@@ -122,16 +196,34 @@ void SchoolApi::FetchClasses(const wxString& term, const wxString& courseNumber)
             // Step 2: GET the class data
             wxString url = kBase + "searchResults/searchResults"
                     "?uniqueSessionId=" + sessionID +
-                    "&pageMaxSize=500"
-                    "&txt_term=" + term +
-                    "&text_subject=" + "" + // "" is where subject will go
-                    "&txt_courseNumber=" + courseNumber +
+                    "&pageMaxSize=2000"
+                    "&txt_term=" + UrlEncode(term) +
+                    "&txt_subject=" + UrlEncode(bannerSubject) +
+                    "&txt_courseNumber=" + UrlEncode(courseNumber) +
                     "&startDatepicker="
                     "&endDatepicker="
                     "&pageOffset=0"
                     "&sortColumn=subjectDescription"
                     "&sortDirection=asc";
                 
+        
+            // Adding instructional method if one was provided
+            if(!instrMethod.empty())
+            {
+                url += "&txt_instructionalMethod=" + UrlEncode(instrMethod);
+            }
+            // Adding the only open sections constraint if sent as true
+            if(openSections)
+            {
+                url += "&chk_open_only=true";
+            }
+            // Adding campus is one was provided
+            if(!campus.empty())
+            {
+                url+= "&txt_campus=" + UrlEncode(campus);
+            }
+            
+        
             Send(url,
                          
                 // Runs if step 2 was success
@@ -145,16 +237,25 @@ void SchoolApi::FetchClasses(const wxString& term, const wxString& courseNumber)
                     SearchResult result;
                     std::string errorMessage;
                             
-                    // Parse failure, log the reason, tell listeners of fail
+                
+                    // Parse failure, log the reason, tell callers it fail
                     if (!ParseSearchResult(jsonText, result, errorMessage))
                     {
                         wxLogDebug("Could not parse classes: %s", wxString::FromUTF8(errorMessage.c_str()));
-                        wxTheApp->QueueEvent(new ClassesEvent(false, SearchResult()));
+                        done(false, SearchResult());
                         return;
                     }
-                    // Broadcast the success and the parsed classes
-                    // Every listener bound to EVT_CLASSES_LOADED gets its own copy of this event, cause of clone
-                    wxTheApp->QueueEvent(new ClassesEvent(true, result));
+                
+                    // Banner said search failed
+                    if (!result.success)
+                    {
+                        wxLogDebug("Banner reported failure for %s %s", subject, courseNumber);
+                        done(false, SearchResult());
+                        return;
+                    }
+                    
+                // Handing parsed sections back to whoever called
+                done(true, result);
                 },
                  
             // If step 2 fails, tell the GUI
@@ -164,5 +265,110 @@ void SchoolApi::FetchClasses(const wxString& term, const wxString& courseNumber)
     // If step 1 fails, tell the GUI
     fail,
     // The POST body (non-empty, so it's a POST)
-    "term=" + term + "&uniqueSessionId=" + sessionID);
+    "term=" + UrlEncode(term) + "&uniqueSessionId=" + sessionID);
+}
+
+
+// Fetches all sections, passed along whole
+void SchoolApi::FetchSections(const wxString& term, const wxString& subject, const wxString& courseNumber, const wxString& campus, const wxString& instrMethod, const bool openSections)
+{
+    // empty subject: search by course number alone
+    RunSearch(term, subject, courseNumber, [](bool ok, const SearchResult& result)
+    {
+        wxTheApp->QueueEvent(new SectionEvent(ok, result));
+    }, campus, instrMethod, openSections);
+}
+
+
+// Fetching the sections for a list of classes
+// Only really gonna be used by the algorithm I think, maybe the poller
+// openOnly for fetching only the open sections
+void SchoolApi::FetchSectionsForClasses(const wxString& term, const std::vector<Class>& wanted, ClassSectionsCallback done, bool openOnly, const wxString& campus)
+{
+    
+    // Making a comma separated list of distinct subjects
+    // std::set only keeps one copy of each value, skips repeat subjects
+    std::set<wxString> seen;
+    wxString subjects;
+    
+    // Always loopin through
+    for (const Class& c : wanted)
+    {
+        const wxString subject = NormalizeSubject(c.subject);
+        
+        
+        // set.insert() returns a pair
+        // .second is true if the value was new, false if it was already there
+        if(seen.insert(subject).second)
+        {
+            // Putting commas between subjects
+            if(!subjects.empty())
+            {
+                subjects += ",";
+            }
+            
+            subjects += subject;
+        }
+    }
+    
+    // Nothing was asked for, so it worked, but no sections
+    if (subjects.empty())
+    {
+        done(true, ClassSections());
+        return;
+    }
+    
+    // Course number empty - every sections in those subjects
+    // lambda runs when response arrives
+    RunSearch(term, subjects, "", [wanted, done](bool ok, const SearchResult& result)
+    {
+        // request failed so returns empty map
+        if(!ok)
+        {
+            done(false, ClassSections());
+            return;
+        }
+        
+        // Fewer sections than Banner reports means the response was cut short
+        size_t received = 0;
+        for (const auto& entry : result.sections)
+        {
+            // entry.first is the Class key
+            // entry.second is the vector of courses
+            // only need the vectors size here
+            received += entry.second.size();
+        }
+        wxLogDebug("Banner totalCount=%d, received=%zu", result.totalCount, received);
+        
+        // failing is safer than returning an incomplete list
+        if((size_t)result.totalCount > received)
+        {
+            done(false, ClassSections());
+            return;
+        }
+        
+        
+        ClassSections out;
+        
+        // Every wanted class gets a key, with an empty vector if nothing matched
+        for (const Class& c : wanted)
+        {
+            // find() returns end() when the key isn't there
+            auto found = result.sections.find(c);
+            if (found != result.sections.end())
+            {
+                // building an entry in the map
+                // if the key is already in the map, does nothing
+                out.emplace(c, found->second);
+            }
+            else
+            {
+                // Class not in the result, still add the key
+                // paired with an empty vector
+                out.emplace(c, std::vector<Course>{});
+            }
+        }
+        // giving the finished map to whoever called FetchSectionsForClasses
+        done(true, out);
+    }, campus, "", openOnly);
 }

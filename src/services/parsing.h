@@ -6,22 +6,11 @@
 #include <nlohmann/json.hpp>
 #include <string>
 #include <vector>
+#include <unordered_map>
 #include "structures.h"
 
 // json is now the type that holds a parsed JSON tree
 using json = nlohmann::json;
-
-// Meeting
-// One meeting pattern for a class
-// Keeping everything as text here, can convert to other things in the GUI
-
-
-
-// Section
-// One course section
-// Each element of the JSON array becomes one of these
-
-
 
 // SearchResult
 struct SearchResult
@@ -31,14 +20,35 @@ struct SearchResult
     // How many matches from banner
     int totalCount = 0;
     // Vector for containing sections that arrived in this response
-    std::vector<Course> sections;
+    //std::vector<Course> sections;
+    
+    // unordered map for the returned classes
+    std::unordered_map<Class, std::vector<Course>> sections;
 };
+
+
+enum class CourseCheck
+{
+    // At least one section was found
+    Exists,
+    // Search worked but not classes found
+    NotOffered,
+    // Search Failed
+    CouldNotCheck
+};
+
+CourseCheck CheckCourse(bool ok, const SearchResult& result);
+
+
+bool SplitCourseInput(const wxString& input, wxString& subject, wxString& number);
+
 
 // Functions
 // Translate the JSON into the structs
 // Keep naming as is, nlohmann knows to look for from_json
 // When using a .get<> for JSON, library calls the from_json
 void from_json(const json& meetingTimeJson, Meeting& meeting);
+
 void from_json(const json& sectionJson, Course& section);
 
 // The function the rest of the program calls
