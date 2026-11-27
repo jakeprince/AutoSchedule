@@ -190,6 +190,14 @@ void from_json(const json& sectionJson, Course& section)
             auto meetingTimeField = meetingEntry.find("meetingTime");
             if (meetingTimeField != meetingEntry.end() && meetingTimeField->is_object())
             {
+                bool noStart = GetOr<std::string>(*meetingTimeField, "beginTime", "").empty();
+                bool noEnd = GetOr<std::string>(*meetingTimeField, "endTime", "").empty();
+                if (noStart && noEnd)
+                {
+                    continue;
+                }
+                
+                
                 // get<Meeting>() triggers the from_json(json, Meeting&)
                 // push_back adds it to the end of the vector
                 section.meetings.push_back(meetingTimeField->get<Meeting>());
