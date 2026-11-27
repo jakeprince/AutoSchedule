@@ -25,6 +25,8 @@ add_executable(AutoSchedule WIN32 MACOSX_BUNDLE
     src/services/parsing.cpp
     src/Notifications/ntfy.cpp
 )
+target_compile_features(AutoSchedule PRIVATE cxx_std_17)
 target_include_directories(AutoSchedule PRIVATE src)
+
 
 target_link_libraries(AutoSchedule PRIVATE wx::net wx::core wx::base nlohmann_json::nlohmann_json)
