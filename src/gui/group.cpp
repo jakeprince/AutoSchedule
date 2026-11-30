@@ -1,9 +1,9 @@
 #include "group.h"
 
-Group::Group(wxWindow* parent, std::vector<Course> priorities) : wxScrolledWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxHSCROLL)
+Group::Group(wxWindow* parent, std::vector<Class> priorities) : wxScrolledWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxHSCROLL)
 {
 	wxStaticBoxSizer* sizer = new wxStaticBoxSizer(wxHORIZONTAL, this, "");
-	for (Course course : priorities) {
+	for (Class course : priorities) {
 		buttons.push_back(new wxButton(sizer->GetStaticBox(), wxID_ANY, course.subject + " " + course.number, wxDefaultPosition, wxSize(70, 50)));
 	}
 	for (wxButton* button : buttons) {
