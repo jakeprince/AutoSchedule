@@ -28,5 +28,10 @@ private:
 
 enum
 {
-    ID_Settings = 1
+    ID_NotificationSettings = 1,
+    ID_TrackerSettings = 2,
+    ID_AppSettings = 3,
+    ID_TrackerPoll = 4,
+    ID_TrackerPause = 5,
+    ID_TrackerTime = 6
 };

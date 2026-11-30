@@ -12,11 +12,20 @@ Dashboard::Dashboard(Prefs& settings, std::vector<std::vector<Course>>& schedule
     menuFile->Append(wxID_EXIT, "Exit");
 
     wxMenu* menuSettings = new wxMenu;
-    menuSettings->Append(ID_Settings, "Notification Settings");
+    menuSettings->Append(ID_NotificationSettings, "Notifications");
+    menuSettings->Append(ID_TrackerSettings, "Tracker");
+    menuSettings->Append(ID_AppSettings, "App");
+
+    wxMenu* menuTracker = new wxMenu;
+    menuTracker->Append(ID_TrackerPoll, "Poll now");
+    menuTracker->Append(ID_TrackerPause, "Pause");
+    menuTracker->AppendSeparator();
+    menuTracker->Append(ID_TrackerTime, " mins since last poll");
 
     wxMenuBar* menuBar = new wxMenuBar;
     menuBar->Append(menuFile, "File");
     menuBar->Append(menuSettings, "Settings");
+    menuBar->Append(menuTracker, "Tracker");
 
     SetMenuBar(menuBar);
 
@@ -41,7 +50,7 @@ Dashboard::Dashboard(Prefs& settings, std::vector<std::vector<Course>>& schedule
 
     tray = new Tray(this);
     
-    Bind(wxEVT_MENU, &Dashboard::OnSettings, this, ID_Settings);
+    Bind(wxEVT_MENU, &Dashboard::OnSettings, this, ID_AppSettings);
     Bind(wxEVT_MENU, &Dashboard::OnAbout, this, wxID_ABOUT);
     Bind(wxEVT_MENU, &Dashboard::OnMenuExit, this, wxID_EXIT);
     Bind(wxEVT_CLOSE_WINDOW, &Dashboard::OnClose, this);
