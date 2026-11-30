@@ -4,7 +4,7 @@
 #include <wx/scrolwin.h>
 #include <wx/timectrl.h>
 #include <vector>
-#include "structures.h"
+#include "../structures.h"
 #include <wx/event.h>
 #include <wx/dateevt.h>
 

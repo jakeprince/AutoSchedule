@@ -4,9 +4,99 @@
 #include "parsing.h"
 
 
-// GetOr gets a keys value, or give a fallback
-// Essential because keys might be missing or be set to null
-// A simple .get would throw an exception
+// checking to see if course exists
+CourseCheck CheckCourse(bool ok, const SearchResult& result)
+{
+    if (!ok)
+    {
+        return CourseCheck::CouldNotCheck;
+    }
+    if (result.sections.empty())
+    {
+        return CourseCheck::NotOffered;
+    }
+    return CourseCheck::Exists;
+}
+
+
+// Splits the input into subject and course number
+// returns false if there is no course number
+// Subject is optional though
+bool SplitCourseInput(const wxString& input, wxString& subject, wxString& number)
+{
+    wxString text = input;
+    text.Trim(true).Trim(false);
+    text.MakeUpper();
+    
+    
+    wxString cleanSubject;
+    wxString rawNumber;
+    
+    bool inNumber = false;
+    
+    // when a space detected, checks to see if char after space like C S
+    // if more space after first space, removes extra space C  S -> C S
+    bool pendingSpace = false;
+    
+    for (size_t i = 0; i < text.length(); ++i)
+    {
+        wxUniChar c = text[i];
+        bool isDigit = (c >= '0' && c <= '9');
+        bool isLetter = (c >= 'A' && c <= 'Z');
+        
+        if(!inNumber)
+        {
+            if (isDigit)
+            {
+                inNumber = true;
+                rawNumber += c;
+            }
+            else if (c == ' ' || c == '\t')
+            {
+                // Remembering the space, but only if we already have subject letters
+                pendingSpace = !cleanSubject.empty();
+            }
+            else if (isLetter)
+            {
+                // Adding that remembered space before the letter
+                if(pendingSpace)
+                {
+                    cleanSubject += ' ';
+                }
+                pendingSpace = false;
+                cleanSubject += c;
+            }
+            else
+            {
+                // Anything else in the subject like punctuation is invalid
+                return false;
+            }
+        }
+        else
+        {
+            if (isDigit || isLetter)
+            {
+                rawNumber += c;
+            }
+            else
+            {
+                return false;
+            }
+        }
+    }
+    
+    // Never reached a digit so no course number
+    if (rawNumber.empty())
+    {
+        return false;
+    }
+    
+    subject = cleanSubject;
+    number = rawNumber;
+    return true;
+}
+
+
 
 // template <typename T> means that this function works for any type
 
@@ -100,6 +190,14 @@ void from_json(const json& sectionJson, Course& section)
             auto meetingTimeField = meetingEntry.find("meetingTime");
             if (meetingTimeField != meetingEntry.end() && meetingTimeField->is_object())
             {
+                bool noStart = GetOr<std::string>(*meetingTimeField, "beginTime", "").empty();
+                bool noEnd = GetOr<std::string>(*meetingTimeField, "endTime", "").empty();
+                if (noStart && noEnd)
+                {
+                    continue;
+                }
+                
+                
                 // get<Meeting>() triggers the from_json(json, Meeting&)
                 // push_back adds it to the end of the vector
                 section.meetings.push_back(meetingTimeField->get<Meeting>());
@@ -148,21 +246,28 @@ bool ParseSearchResult(const std::string& jsonText, SearchResult& resultOut, std
                 return false;
             }
             
-            // Structure
-            // Important Line
-            // nlohmann sees we want a vector<Section> so it loops over the JSON array
-            // calls the from_json(json, Sectio&) for each element
-            // each of those section elements then calls the meeting version
-            parsedResult.sections = sectionsJson->get<std::vector<Course>>();
+            // Looping manually
+            for (const auto& sectionEntry : *sectionsJson)
+            {
+                //get<Course>() triggers from_json
+                Course course = sectionEntry.get<Course>();
+                
+                // key is the title, course number, and subject
+                Class key{course.title, course.number, course.subject};
+                
+                // adding the sections to the correct vector within the map
+                parsedResult.sections[key].push_back(std::move(course));
+            }
+            
         }
         resultOut = parsedResult;
         return true;
         
     }
     // .what() returns a readable description of the error
-    catch (const json::exception& jsonException)
+    catch (const std::exception& exception)
     {
-        errorMessage = jsonException.what();
+        errorMessage = exception.what();
         return false;
     }
 }

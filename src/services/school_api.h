@@ -4,31 +4,35 @@
 #pragma once
 #include <wx/wx.h>
 #include <wx/webrequest.h>
-
-//std::function, which lets us store code to run later
 #include <functional>
 #include "parsing.h"
+#include "structures.h"
+#include <vector>
+#include <set>
 
 
-// Event for when a FetchClasses call finishes
-// Any part of the app can listen with a bind
-class ClassesEvent;
-wxDECLARE_EVENT(EVT_CLASSES_LOADED, ClassesEvent);
+// Events used cause now any part of app can listen with a bind
+// Event for when a FetchSections event completes
+class SectionEvent;
+wxDECLARE_EVENT(EVT_SECTION_LOADED, SectionEvent);
 
-class ClassesEvent : public wxEvent
+class SectionEvent : public wxEvent
 {
 public:
-    // 0 is the event id, don't need one so 0
-    ClassesEvent(bool ok, const SearchResult& result) : wxEvent(0, EVT_CLASSES_LOADED), isOk(ok), searchResult(result){}
+
+    SectionEvent(bool ok, const SearchResult& result) : wxEvent(0, EVT_SECTION_LOADED), isOk(ok), searchResult(result){}
     
     // This gets called when wx needs a copy of the event
     // override makes the compiler check we matched the base class's signature
-    wxEvent* Clone() const override { return new ClassesEvent(*this);}
+    wxEvent* Clone() const override { return new SectionEvent(*this);}
     
     // Getters so listeners can access and read the data
     bool Ok() const {return isOk;}
+    
     const SearchResult& Result() const { return searchResult;}
+    
 private:
+    
     bool isOk;
     SearchResult searchResult;
 };
@@ -43,16 +47,27 @@ public:
     // text -  JSON class data on success, or error message on failure
     using Callback = std::function<void(bool ok, const wxString& text)>;
     
+    using ClassSections = std::unordered_map<Class, std::vector<Course>>;
+    using ClassSectionsCallback = std::function<void(bool ok, const ClassSections& sections)>;
+    
+    void FetchSectionsForClasses(const wxString& term, const std::vector<Class>& wanted, ClassSectionsCallback done, bool openOnly = false, const wxString& campus = "");
+    
     // Sets up event handler
     SchoolApi();
     
-    // What the GUI calls
-    // Removed the callback
-    // Returns immediately
-    // When all steps finish, an EVT_CLASSES_LOADED event is posted
-    void FetchClasses(const wxString& term, const wxString& courseNumber);
+    // Fetches sections for classes already registered for
+    void FetchSections(const wxString& term, const wxString& subject, const wxString& courseNumber, const wxString& campus = "", const wxString& instrMethod = "", bool openSections = false);
     
 private:
+    
+    // Called when search finishes
+    using SearchCallback = std::function<void(bool ok, const SearchResult& result)>;
+    
+    // The shared two-step flow
+    // Post, Get, the parse
+    // Pass empty subject to search by course number alone
+    void RunSearch(const wxString& term, const wxString& subject, const wxString& courseNumber, SearchCallback done, const wxString& campus = "", const wxString& instrMethod = "" , bool openSections = false);
+    
     // Sends ONE request (GET, or POST if postBody is non-empty)
     // url      - where to send
     // onOk     - code to run if request successfull
