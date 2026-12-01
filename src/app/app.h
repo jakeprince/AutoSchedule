@@ -44,7 +44,7 @@ private:
         {2, 1030, 1120, "Anne Belk", "316"},
         {3, 1300, 1350, "Anne Belk", "102"}
     } };
-    std::vector<std::vector<Course>> schedules = {
+    std::vector<std::vector<std::vector<Course>>> schedules = { {
         {cs1440, mat2240, eng3695},
         {cs2440, mat1120, uc1000},
         {cs1440, mat2240, eng3695},
@@ -55,7 +55,7 @@ private:
         {cs2440, mat1120, uc1000},
         {cs1440, mat2240, eng3695},
         {cs2440, mat1120, uc1000}
-    };
+    } };
     // For testing
 
 
@@ -89,6 +89,9 @@ private:
     void OnPreferences(wxCommandEvent&);
     void OnPriorities(wxCommandEvent&);
     void OnSections(wxCommandEvent&);
+
+    void SwitchTracker(wxUpdateUIEvent& evt);
+    void RefreshTracker(wxCommandEvent&);
 
     std::vector<Class> flatten(const std::vector<std::pair<int, std::vector<Class>>>& pre);
 };

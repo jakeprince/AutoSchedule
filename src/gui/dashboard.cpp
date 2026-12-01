@@ -3,7 +3,7 @@
 #include "app/tray.h"
 #include <wx/notebook.h>
 
-Dashboard::Dashboard(Prefs& settings, std::vector<std::vector<Course>>& schedules, std::vector<std::pair<int, std::vector<Class>>>& priorities) : wxFrame(NULL, wxID_ANY, "AutoSchedule")
+Dashboard::Dashboard(Prefs& settings, std::vector<std::vector<std::vector<Course>>>& schedules, std::vector<std::pair<int, std::vector<Class>>>& priorities) : wxFrame(NULL, wxID_ANY, "AutoSchedule")
 {
     wxMenu* menuFile = new wxMenu;
     menuFile->Append(wxID_ABOUT, "About");
@@ -15,7 +15,7 @@ Dashboard::Dashboard(Prefs& settings, std::vector<std::vector<Course>>& schedule
     menuSettings->Append(ID_TrackerSettings, "Tracker");
     menuSettings->Append(ID_AppSettings, "App");
 
-    wxMenu* menuTracker = new wxMenu;
+    menuTracker = new wxMenu;
     menuTracker->Append(ID_TrackerPoll, "Poll now");
     menuTracker->Append(ID_TrackerPause, "Pause");
     menuTracker->AppendSeparator();

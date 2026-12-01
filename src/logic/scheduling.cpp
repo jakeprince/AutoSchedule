@@ -1,9 +1,9 @@
 #include "scheduling.h"
 
-std::vector<std::vector<Course>> generateSchedules(std::unordered_map<Class, std::vector<Course>> sections, std::vector<std::pair<int, std::vector<Class>>> priorities, Prefs preferences, int numSchedules) {
+std::vector<std::vector<std::vector<Course>>> generateSchedules(std::unordered_map<Class, std::vector<Course>> sections, std::vector<std::pair<int, std::vector<Class>>> priorities, Prefs preferences, int numSchedules, int maxArrangements) {
 	sections = filterPreferences(sections, preferences);
 
-	std::vector<std::vector<Course>> schedules;
+	std::vector<std::vector<std::vector<Course>>> schedules;
 
 	int minSum = 0, maxSum = 0;
 	for (std::pair<int, std::vector<Class>> group : priorities) {
@@ -16,11 +16,12 @@ std::vector<std::vector<Course>> generateSchedules(std::unordered_map<Class, std
 
 	for (int i = minSum; i <= maxSum; i++) {
 		std::vector<std::vector<Class>> generated;
+		std::vector<std::vector<Course>> arrangements;
 		search(0, priorities.size(), 0, i, 1, 0, priorities, {}, generated);
 		for (std::vector<Class> sched : generated) {
-			sectionArrangements(0, sched.size(), sections, sched, {}, schedules);
+			sectionArrangements(0, sched.size(), sections, sched, {}, arrangements, maxArrangements);
 		}
-
+		schedules.push_back(arrangements);
 		if (schedules.size() >= numSchedules) return schedules;
 	}
 
@@ -51,16 +52,17 @@ void search(int groupInd, const int& numGroups, int sum, const int& targetSum, i
 
 
 void sectionArrangements(int classInd, const int& numClasses, const std::unordered_map<Class, std::vector<Course>>& sections, 
-						 const std::vector<Class>& classes, std::vector<Course> chosen, std::vector<std::vector<Course>>& schedules) {
+						 const std::vector<Class>& classes, std::vector<Course> chosen, std::vector<std::vector<Course>>& schedules, const int& max) {
 	if (classInd == numClasses) {
 		schedules.push_back(chosen);
 		return;
 	}
+	if (schedules.size() >= max) return;
 
 	for (Course section : sections.at(classes[classInd])) {
 		if (noConflict(chosen, section)) {
 			chosen.push_back(section);
-			sectionArrangements(classInd + 1, numClasses, sections, classes, chosen, schedules);
+			sectionArrangements(classInd + 1, numClasses, sections, classes, chosen, schedules, max);
 			chosen.pop_back();
 		}
 	}

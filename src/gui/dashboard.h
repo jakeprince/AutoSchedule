@@ -14,7 +14,7 @@ class Tray;
 class Dashboard : public wxFrame
 {
 public:
-    Dashboard(Prefs& settings, std::vector<std::vector<Course>>& schedules, std::vector<std::pair<int, std::vector<Class>>>& priorities);
+    Dashboard(Prefs& settings, std::vector<std::vector<std::vector<Course>>>& schedules, std::vector<std::pair<int, std::vector<Class>>>& priorities);
     void UpdateCalendar(int deflt);
 
 private:
@@ -25,6 +25,7 @@ private:
 
     Tray* tray = nullptr;
     Calendar* calPanel;
+    wxMenu* menuTracker;
 };
 
 

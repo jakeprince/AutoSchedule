@@ -48,3 +48,7 @@ void Poller::OnReturn(bool ok, const std::unordered_map<Class, std::vector<Cours
 	}
 	busy = false;
 }
+
+bool Poller::TurnedOn() {
+	return busy || timer.IsRunning();
+}

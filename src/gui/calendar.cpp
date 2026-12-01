@@ -1,7 +1,7 @@
 #include "calendar.h"
 #include <wx/choice.h>
 
-Calendar::Calendar(wxWindow* parent, std::vector<std::vector<Course>>& schedules, int deflt) : wxPanel(parent), schedules(schedules)
+Calendar::Calendar(wxWindow* parent, std::vector<std::vector<std::vector<Course>>>& schedules, int deflt) : wxPanel(parent), schedules(schedules)
 {
 	wxBoxSizer* controls = new wxBoxSizer(wxHORIZONTAL);
 	wxArrayString dropLabels;
@@ -9,7 +9,13 @@ Calendar::Calendar(wxWindow* parent, std::vector<std::vector<Course>>& schedules
 	schedChoice = new wxChoice(this, wxID_ANY, wxDefaultPosition, wxDefaultSize, dropLabels);
 	schedChoice->SetSelection(deflt);
 	schedChoice->Bind(wxEVT_CHOICE, &Calendar::OnScheduleChange, this);
+	wxArrayString arrangLabels;
+	for (int i = 0; i < schedules[deflt].size(); i++) arrangLabels.Add("Arrangement " + std::to_string(i + 1));
+	arrangChoice = new wxChoice(this, wxID_ANY, wxDefaultPosition, wxDefaultSize, arrangLabels);
+	arrangChoice->SetSelection(0);
+	arrangChoice->Bind(wxEVT_CHOICE, &Calendar::OnArrangementChange, this);
 	controls->Add(schedChoice, 1, wxEXPAND);
+	controls->Add(arrangChoice, 1, wxEXPAND);
 	wxButton* regi = new wxButton(this, wxID_ANY, "Register");
 	controls->Add(regi, 0, wxALIGN_CENTER_VERTICAL);
 
@@ -17,7 +23,7 @@ Calendar::Calendar(wxWindow* parent, std::vector<std::vector<Course>>& schedules
 	view->CreateGrid(40, 5);
 	const std::string days[] = { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday" };
 	for (int i = 0; i < 5; i++) view->SetColLabelValue(i, days[i]);
-	setSchedule(deflt);
+	setSchedule(deflt, 0);
 	
 	view->EnableEditing(false);
 	view->DisableDragRowSize();
@@ -45,13 +51,17 @@ void Calendar::loadSchedules(int deflt) {
 	for (int i = 0; i < schedules.size(); i++) dropLabels.Add("Schedule " + std::to_string(i + 1));
 	schedChoice->Set(dropLabels);
 	schedChoice->SetSelection(deflt);
-	setSchedule(deflt);
+	wxArrayString arrangLabels;
+	for (int i = 0; i < schedules[deflt].size(); i++) arrangLabels.Add("Arrangement " + std::to_string(i + 1));
+	arrangChoice->Set(arrangLabels);
+	arrangChoice->SetSelection(0);
+	setSchedule(deflt, 0);
 }
 
-void Calendar::setSchedule(int scheduleNum) {
-	if (scheduleNum >= schedules.size()) return;
+void Calendar::setSchedule(int scheduleNum, int arrangementNum) {
+	if (scheduleNum >= schedules.size() || arrangementNum >= schedules[scheduleNum].size()) return;
 	resetCal();
-	std::vector<Course> schedule = schedules[scheduleNum];
+	std::vector<Course> schedule = schedules[scheduleNum][arrangementNum];
 	
 	for (Course course : schedule) {
 		for (Meeting meeting : course.meetings) {
@@ -77,7 +87,15 @@ void Calendar::resetCal() {
 }
 
 void Calendar::OnScheduleChange(wxCommandEvent& event) {
-	setSchedule(event.GetSelection());
+	wxArrayString arrangLabels;
+	for (int i = 0; i < schedules[schedChoice->GetSelection()].size(); i++) arrangLabels.Add("Arrangement " + std::to_string(i + 1));
+	arrangChoice->Set(arrangLabels);
+	arrangChoice->SetSelection(0);
+	setSchedule(schedChoice->GetSelection(), 0);
+}
+
+void Calendar::OnArrangementChange(wxCommandEvent& event) {
+	setSchedule(schedChoice->GetSelection(), arrangChoice->GetSelection());
 }
 
 int Calendar::convertTime(int time) {
