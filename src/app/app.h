@@ -44,20 +44,20 @@ private:
         {2, 1030, 1120, "Anne Belk", "316"},
         {3, 1300, 1350, "Anne Belk", "102"}
     } };
-    std::vector<std::vector<std::vector<Course>>> schedules = { {
-        {cs1440, mat2240, eng3695},
-        {cs2440, mat1120, uc1000},
-        {cs1440, mat2240, eng3695},
-        {cs2440, mat1120, uc1000},
-        {cs1440, mat2240, eng3695},
-        {cs2440, mat1120, uc1000},
-        {cs1440, mat2240, eng3695},
-        {cs2440, mat1120, uc1000},
-        {cs1440, mat2240, eng3695},
-        {cs2440, mat1120, uc1000}
-    } };
+    //std::vector<std::vector<std::vector<Course>>> schedules = { {
+    //    {cs1440, mat2240, eng3695},
+    //    {cs2440, mat1120, uc1000},
+    //    {cs1440, mat2240, eng3695},
+    //    {cs2440, mat1120, uc1000},
+    //    {cs1440, mat2240, eng3695},
+    //    {cs2440, mat1120, uc1000},
+    //    {cs1440, mat2240, eng3695},
+    //    {cs2440, mat1120, uc1000},
+    //    {cs1440, mat2240, eng3695},
+    //    {cs2440, mat1120, uc1000}
+    //} };
     // For testing
-
+    std::vector<std::vector<std::vector<Course>>> schedules;
 
     // This will be loaded from config when done
     Prefs preferences = {
@@ -73,10 +73,12 @@ private:
         {cs1440, cs2440, mat2240}
     };
     std::vector<std::pair<int, std::vector<Class>>> priorities = {
-        {3, {{"Linear Algebra", "2240", "MAT" }, {"Computer Science I", "1440", "C S"}, {"Calculus I", "1110", "MAT"}}}
-        //{1, {{"Software Engineering", "5666", "CS"} , {"Neural Networks", "5160", "CS"}, {"Applied Machine Learning", "4755", "CS"}, {"Deep Learning", "5700", "CS"}}},
-        //{1, {{"Industrial Products", "2200", "IND"}, {"Visual Art", "3300", "VSA"}}},
-        //{1, {{"Model Design", "4150", "CS"}, {"Technical Writing", "5300", "CS"}, {"English I", "2010", "ENG"}}}
+        //{2, {{"Linear Algebra", "2240", "MAT" }, {"Computer Science I", "1440", "C S"}, {"Calculus I", "1110", "MAT"}}},
+        //{1, {{"Software Engineering", "5666", "C S"} , {"Calculus II", "1120", "MAT"}, {"Applied Machine Learning", "4755", "C S"}, {"Computer Science II", "2440", "C S"}}}
+        {2, {{"Computer Systems I", "3481", "C S"}, {"Data Structures", "3460", "C S"}, {"Programming Languages", "3490", "C S"}, {"Software Engineering", "3667", "C S"}, {"Database", "3430", "C S"}}},
+        {1, {{"Technical Writing for Computer Science", "3695", "ENG"}, {"Junior Seminar", "3100", "C S"}}},
+        {1, {{"Introduction to Linear Algebra", "2240", "MAT"}, {"Statistical Data Analysis I", "3850", "STT"}}},
+        {1, {{"Applied Neural Networks", "3750", "C S"}, {"Mobile Device Programming", "3240", "C S"}, {"Simulation", "3463", "C S"}, {"Computational Cryptography", "3770", "C S"}, {"System Administration and Security", "3760", "C S"}, {"Client-side Web Programming", "3440", "C S"}}}
     };
 
     std::unordered_map<Class, std::vector<Course>> availableSections;
@@ -91,7 +93,9 @@ private:
     void OnSections(wxCommandEvent&);
 
     void SwitchTracker(wxUpdateUIEvent& evt);
+    void TrackerTime(wxUpdateUIEvent& evt);
     void RefreshTracker(wxCommandEvent&);
+    void TrackerAction(wxCommandEvent&);
 
     std::vector<Class> flatten(const std::vector<std::pair<int, std::vector<Class>>>& pre);
 };

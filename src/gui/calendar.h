@@ -20,14 +20,18 @@ private:
 		{"C S", wxColour(50, 120, 200)},
 		{"MAT", wxColour(60, 160, 90)},
 		{"ENG", wxColour(120, 50, 80)},
-		{"UC", wxColour(45, 32, 150)}
+		{"UC", wxColour(45, 32, 150)},
+		{"STT", wxColour(25, 25, 25)}
 	};
 	wxChoice* schedChoice;
 	wxChoice* arrangChoice;
+	wxTextCtrl* asynchs;
 	void resetCal();
 
 	void OnScheduleChange(wxCommandEvent& event);
 	void OnArrangementChange(wxCommandEvent& event);
 
 	int convertTime(int time);
+
+	const int ROWS = 50;
 };

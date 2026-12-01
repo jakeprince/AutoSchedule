@@ -36,7 +36,7 @@ void Poller::PollNow() {
 	api.FetchSectionsForClasses(term, courses, 
 		[this](bool ok, const std::unordered_map<Class, std::vector<Course>>& sections) {
 			OnReturn(ok, sections);
-		}
+		}, false, ""
 	);
 }
 
@@ -50,5 +50,5 @@ void Poller::OnReturn(bool ok, const std::unordered_map<Class, std::vector<Cours
 }
 
 bool Poller::TurnedOn() {
-	return busy || timer.IsRunning();
+	return timer.IsRunning();
 }

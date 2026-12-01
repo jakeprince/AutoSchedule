@@ -21,7 +21,7 @@ std::vector<std::vector<std::vector<Course>>> generateSchedules(std::unordered_m
 		for (std::vector<Class> sched : generated) {
 			sectionArrangements(0, sched.size(), sections, sched, {}, arrangements, maxArrangements);
 		}
-		schedules.push_back(arrangements);
+		if (!arrangements.empty()) schedules.push_back(arrangements);
 		if (schedules.size() >= numSchedules) return schedules;
 	}
 

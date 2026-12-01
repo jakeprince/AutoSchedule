@@ -19,6 +19,7 @@ public:
 	void PollNow();
 	void SetInterval(int interval);
 	bool TurnedOn();
+	int getTime();
 
 private:
 	void OnTimer(wxTimerEvent&);
