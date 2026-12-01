@@ -4,17 +4,16 @@
 #include <wx/event.h>
 #include <wx/timer.h>
 #include "school_api.h"
+#include "structures.h"
 
-wxDECLARE_EVENT(EVT_POLL_SUCCESS, wxThreadEvent);
-wxDECLARE_EVENT(EVT_POLL_FAILURE, wxThreadEvent);
+wxDECLARE_EVENT(EVT_SECTIONS_UPDATED, wxCommandEvent);
 
-class Poller : public wxEventHandler
+class Poller : public wxEvtHandler
 {
 public:
 	// Default ten minutes between polls
-	Poller(int interval = 10 * 60 * 1000);
+	Poller(int interval, SchoolApi& api, Prefs& preferences, std::vector<Class>& courses, std::unordered_map<Class, std::vector<Course>>& availableSections, wxString& term);
 
-	void SetQueries(const wxString& term, const wxArrayString& courses);
 	void Start();
 	void Stop();
 	void PollNow();
@@ -22,10 +21,14 @@ public:
 
 private:
 	void OnTimer(wxTimerEvent&);
+	void OnReturn(bool ok, const std::unordered_map<Class, std::vector<Course>>& sections);
 
-	SchoolApi api;
+	SchoolApi& api;
+	Prefs& preferences;
+	std::unordered_map<Class, std::vector<Course>>& sections;
 	wxTimer timer;
 	int interval;
 	bool busy = false;
-	wxString term;
+	wxString& term;
+	std::vector<Class>& courses;
 };

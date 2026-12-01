@@ -6,6 +6,7 @@
 #include "preferences.h"
 #include "structures.h"
 #include <utility>
+#include "calendar.h"
 
 
 class Tray;
@@ -14,7 +15,8 @@ class Dashboard : public wxFrame
 {
 public:
     Dashboard(Prefs& settings, std::vector<std::vector<Course>>& schedules, std::vector<std::pair<int, std::vector<Class>>>& priorities);
-    
+    void UpdateCalendar(int deflt);
+
 private:
     void OnSettings(wxCommandEvent& event);
     void OnMenuExit(wxCommandEvent& event);
@@ -22,7 +24,7 @@ private:
     void OnClose(wxCloseEvent& event);
 
     Tray* tray = nullptr;
-
+    Calendar* calPanel;
 };
 
 

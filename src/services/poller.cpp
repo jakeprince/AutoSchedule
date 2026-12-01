@@ -1,9 +1,50 @@
 #include "poller.h"
 
-wxDEFINE_EVENT(EVT_POLL_SUCCESS, wxThreadEvent);
-wxDEFINE_EVENT(EVT_POLL_FAILURE, wxThreadEvent);
+wxDEFINE_EVENT(EVT_SECTIONS_UPDATED, wxCommandEvent);
 
-Poller::Poller(int interval) : timer(this), interval(interval)
+Poller::Poller(int interval, SchoolApi& api, Prefs& preferences, std::vector<Class>& courses, std::unordered_map<Class, std::vector<Course>>& availableSections, wxString& term)
+				: timer(this), interval(interval), api(api), preferences(preferences), courses(courses), sections(availableSections), term(term)
 {
-	
+	Bind(wxEVT_TIMER, &Poller::OnTimer, this);
+}
+
+
+void Poller::SetInterval(int interval) {
+	Poller::interval = interval;
+	if (timer.IsRunning()) timer.Start(interval);
+}
+
+
+void Poller::Start() {
+	PollNow();
+	timer.Start(interval);
+}
+
+void Poller::Stop() {
+	timer.Stop();
+}
+
+void Poller::OnTimer(wxTimerEvent&) {
+	PollNow();
+}
+
+
+void Poller::PollNow() {
+	if (busy) return;
+	busy = true;
+
+	api.FetchSectionsForClasses(term, courses, 
+		[this](bool ok, const std::unordered_map<Class, std::vector<Course>>& sections) {
+			OnReturn(ok, sections);
+		}
+	);
+}
+
+void Poller::OnReturn(bool ok, const std::unordered_map<Class, std::vector<Course>>& sections) {
+	if (ok) {
+		this->sections = sections;
+		wxCommandEvent* evt = new wxCommandEvent(EVT_SECTIONS_UPDATED);
+		wxQueueEvent(this, evt);
+	}
+	busy = false;
 }

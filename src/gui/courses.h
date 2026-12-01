@@ -7,6 +7,9 @@
 #include "group.h"
 #include <utility>
 
+
+wxDECLARE_EVENT(EVT_PRIORITIES_UPDATED, wxCommandEvent);
+
 class Courses : public wxScrolledWindow
 {
 public:

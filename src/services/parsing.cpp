@@ -196,11 +196,22 @@ void from_json(const json& sectionJson, Course& section)
                 {
                     continue;
                 }
-                
+                int meetStart = std::stoi(GetOr<std::string>(*meetingTimeField, "beginTime", ""));
+                int meetEnd = std::stoi(GetOr<std::string>(*meetingTimeField, "endTime", ""));
+                wxString meetBuilding = GetOr<std::string>(*meetingTimeField, "building", "");
+                wxString meetRoom = GetOr<std::string>(*meetingTimeField, "room", "");
+
+                if (GetOr<bool>(*meetingTimeField, "sunday", false)) section.meetings.push_back({6, meetStart, meetEnd, meetBuilding, meetRoom});
+                if (GetOr<bool>(*meetingTimeField, "monday", false)) section.meetings.push_back({ 0, meetStart, meetEnd, meetBuilding, meetRoom });
+                if (GetOr<bool>(*meetingTimeField, "tuesday", false)) section.meetings.push_back({ 1, meetStart, meetEnd, meetBuilding, meetRoom });
+                if (GetOr<bool>(*meetingTimeField, "wednesday", false)) section.meetings.push_back({ 2, meetStart, meetEnd, meetBuilding, meetRoom });
+                if (GetOr<bool>(*meetingTimeField, "thursday", false)) section.meetings.push_back({ 3, meetStart, meetEnd, meetBuilding, meetRoom });
+                if (GetOr<bool>(*meetingTimeField, "friday", false)) section.meetings.push_back({ 4, meetStart, meetEnd, meetBuilding, meetRoom });
+                if (GetOr<bool>(*meetingTimeField, "saturday", false)) section.meetings.push_back({ 5, meetStart, meetEnd, meetBuilding, meetRoom });
                 
                 // get<Meeting>() triggers the from_json(json, Meeting&)
                 // push_back adds it to the end of the vector
-                section.meetings.push_back(meetingTimeField->get<Meeting>());
+                //section.meetings.push_back(meetingTimeField->get<Meeting>());
             }
         }
     }

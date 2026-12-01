@@ -79,4 +79,6 @@ bool noConflict(const std::vector<Course>& chosen, const Course& section) {
 	return true;
 }
 
-std::unordered_map<Class, std::vector<Course>> filterPreferences(std::unordered_map<Class, std::vector<Course>> sections, Prefs preferences);
+std::unordered_map<Class, std::vector<Course>> filterPreferences(std::unordered_map<Class, std::vector<Course>> sections, Prefs preferences) {
+	return sections;
+}

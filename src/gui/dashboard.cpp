@@ -1,5 +1,4 @@
 #include "dashboard.h"
-#include "calendar.h"
 #include "courses.h"
 #include "app/tray.h"
 #include <wx/notebook.h>
@@ -32,7 +31,7 @@ Dashboard::Dashboard(Prefs& settings, std::vector<std::vector<Course>>& schedule
 
     wxPanel* parentPanel = new wxPanel(this);
 
-    Calendar* calPanel = new Calendar(parentPanel, schedules);
+    calPanel = new Calendar(parentPanel, schedules);
 
     wxNotebook* inputPanel = new wxNotebook(parentPanel, wxID_ANY);
     Courses* courses = new Courses(inputPanel, priorities);
@@ -88,4 +87,8 @@ void Dashboard::OnClose(wxCloseEvent& event)
         tray = nullptr;
     }
     event.Skip();
+}
+
+void Dashboard::UpdateCalendar(int deflt) {
+    calPanel->loadSchedules(deflt);
 }

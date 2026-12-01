@@ -23,6 +23,8 @@ add_executable(AutoSchedule WIN32 MACOSX_BUNDLE
 	src/gui/calendar.cpp
 	src/services/school_api.cpp
     src/services/parsing.cpp
+	src/services/poller.cpp
+	src/logic/scheduling.cpp
     src/Notifications/ntfy.cpp
 )
 target_compile_features(AutoSchedule PRIVATE cxx_std_17)

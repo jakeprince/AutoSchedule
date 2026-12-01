@@ -1,6 +1,8 @@
 #include "courses.h"
 #include "group.h"
 
+wxDEFINE_EVENT(EVT_PRIORITIES_UPDATED, wxCommandEvent);
+
 Courses::Courses(wxWindow* parent, std::vector<std::pair<int, std::vector<Class>>>& coursePriorities) : wxScrolledWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxVSCROLL), coursePriorities(coursePriorities)
 {
 	wxStaticBoxSizer* sizer = new wxStaticBoxSizer(wxVERTICAL, this, "");

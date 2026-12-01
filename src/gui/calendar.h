@@ -17,7 +17,7 @@ private:
 	void setSchedule(int scheduleNum);
 	wxGrid* view;
 	std::unordered_map<wxString, wxColour> colors = {
-		{"CS", wxColour(50, 120, 200)},
+		{"C S", wxColour(50, 120, 200)},
 		{"MAT", wxColour(60, 160, 90)},
 		{"ENG", wxColour(120, 50, 80)},
 		{"UC", wxColour(45, 32, 150)}
@@ -26,4 +26,6 @@ private:
 	void resetCal();
 
 	void OnScheduleChange(wxCommandEvent& event);
+
+	int convertTime(int time);
 };

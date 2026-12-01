@@ -41,7 +41,6 @@ Calendar::Calendar(wxWindow* parent, std::vector<std::vector<Course>>& schedules
 }
 
 void Calendar::loadSchedules(int deflt) {
-	Calendar::schedules = schedules;
 	wxArrayString dropLabels;
 	for (int i = 0; i < schedules.size(); i++) dropLabels.Add("Schedule " + std::to_string(i + 1));
 	schedChoice->Set(dropLabels);
@@ -56,8 +55,8 @@ void Calendar::setSchedule(int scheduleNum) {
 	
 	for (Course course : schedule) {
 		for (Meeting meeting : course.meetings) {
-			int start = (meeting.start - 8 * 60) / 15;
-			int end = (meeting.end - 8 * 60 + 14) / 15;
+			int start = convertTime(meeting.start);
+			int end = convertTime(meeting.end);
 
 			view->SetCellSize(start, meeting.day, end - start, 1);
 			view->SetCellBackgroundColour(start, meeting.day, colors[course.subject]);
@@ -79,4 +78,11 @@ void Calendar::resetCal() {
 
 void Calendar::OnScheduleChange(wxCommandEvent& event) {
 	setSchedule(event.GetSelection());
+}
+
+int Calendar::convertTime(int time) {
+	int hr = time / 100;
+	hr -= 8;
+	int min = time % 100;
+	return ((hr * 4) + ((min + 10) / 15));
 }

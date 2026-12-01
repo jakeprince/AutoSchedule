@@ -160,7 +160,6 @@ wxArrayString Preferences::coursesToStrings(std::vector<Course> classes) {
 void Preferences::OnStartTime(wxDateEvent& event) {
 	settings.startTime = event.GetDate();
 	wxLogMessage(settings.startTime.FormatISOTime());
-	wxCommandEvent evt(EVT_PREFERENCES_UPDATED, GetId());
-	evt.SetEventObject(this);
-	ProcessWindowEvent(evt);
+	wxCommandEvent* evt = new wxCommandEvent(EVT_PREFERENCES_UPDATED);
+	wxQueueEvent(this, evt);
 }
