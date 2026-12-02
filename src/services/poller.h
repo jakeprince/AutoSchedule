@@ -20,6 +20,7 @@ public:
 	void SetInterval(int interval);
 	bool TurnedOn();
 	int getTime();
+	void searchClass(const wxString& name, std::function<void(bool ok, const Class& srch)> done);
 
 private:
 	void OnTimer(wxTimerEvent&);

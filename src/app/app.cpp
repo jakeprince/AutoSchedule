@@ -18,7 +18,7 @@ bool AutoSchedule::OnInit()
     Bind(wxEVT_MENU, &AutoSchedule::RefreshTracker, this, 4);
     Bind(wxEVT_MENU, &AutoSchedule::TrackerAction, this, 5);
 
-    frame = new Dashboard(preferences, schedules, priorities);
+    frame = new Dashboard(preferences, schedules, priorities, *poller);
     frame->Show(true);
     poller->Start();
     return true;
@@ -32,7 +32,7 @@ void AutoSchedule::OnPriorities(wxCommandEvent&) {
     poller->PollNow();
 }
 void AutoSchedule::OnSections(wxCommandEvent&) {
-    schedules = generateSchedules(availableSections, priorities, preferences, 25, 20);
+    schedules = generateSchedules(availableSections, priorities, preferences, 999, 999);
     frame->UpdateCalendar(0);
 }
 

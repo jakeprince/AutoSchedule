@@ -7,6 +7,7 @@
 #include "structures.h"
 #include <utility>
 #include "calendar.h"
+#include "../services/poller.h"
 
 
 class Tray;
@@ -14,7 +15,7 @@ class Tray;
 class Dashboard : public wxFrame
 {
 public:
-    Dashboard(Prefs& settings, std::vector<std::vector<std::vector<Course>>>& schedules, std::vector<std::pair<int, std::vector<Class>>>& priorities);
+    Dashboard(Prefs& settings, std::vector<std::vector<std::vector<Course>>>& schedules, std::vector<std::pair<int, std::vector<Class>>>& priorities, Poller& poller);
     void UpdateCalendar(int deflt);
 
 private:
@@ -26,6 +27,8 @@ private:
     Tray* tray = nullptr;
     Calendar* calPanel;
     wxMenu* menuTracker;
+
+    Poller& poller;
 };
 
 

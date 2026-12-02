@@ -1,4 +1,5 @@
 #include "poller.h"
+#include "../services/parsing.h"
 
 wxDEFINE_EVENT(EVT_SECTIONS_UPDATED, wxCommandEvent);
 
@@ -51,4 +52,11 @@ void Poller::OnReturn(bool ok, const std::unordered_map<Class, std::vector<Cours
 
 bool Poller::TurnedOn() {
 	return timer.IsRunning();
+}
+
+
+void Poller::searchClass(const wxString& name, std::function<void(bool ok, const Class& srch)> done) {
+	wxString sub, num;
+	SplitCourseInput(name, sub, num);
+	api.SearchClass(term, sub, num, done);
 }

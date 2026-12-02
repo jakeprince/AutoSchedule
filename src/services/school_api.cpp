@@ -280,6 +280,18 @@ void SchoolApi::FetchSections(const wxString& term, const wxString& subject, con
 }
 
 
+void SchoolApi::SearchClass(const wxString& term, const wxString& subject, const wxString& courseNumber, std::function<void(bool ok, const Class& srch)> done) {
+    RunSearch(term, subject, courseNumber, 
+        [courseNumber, done](bool ok, const SearchResult& res) {
+            if (ok && res.success && res.totalCount != 0) {
+                done(true, res.sections.begin()->first);
+                return;
+            } else done(false, Class());
+        }
+    );
+}
+
+
 // Fetching the sections for a list of classes
 // Only really gonna be used by the algorithm I think, maybe the poller
 // openOnly for fetching only the open sections

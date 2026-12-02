@@ -3,7 +3,7 @@
 #include "app/tray.h"
 #include <wx/notebook.h>
 
-Dashboard::Dashboard(Prefs& settings, std::vector<std::vector<std::vector<Course>>>& schedules, std::vector<std::pair<int, std::vector<Class>>>& priorities) : wxFrame(NULL, wxID_ANY, "AutoSchedule")
+Dashboard::Dashboard(Prefs& settings, std::vector<std::vector<std::vector<Course>>>& schedules, std::vector<std::pair<int, std::vector<Class>>>& priorities, Poller& poller) : wxFrame(NULL, wxID_ANY, "AutoSchedule"), poller(poller)
 {
     wxMenu* menuFile = new wxMenu;
     menuFile->Append(wxID_ABOUT, "About");
@@ -34,7 +34,7 @@ Dashboard::Dashboard(Prefs& settings, std::vector<std::vector<std::vector<Course
     calPanel = new Calendar(parentPanel, schedules);
 
     wxNotebook* inputPanel = new wxNotebook(parentPanel, wxID_ANY);
-    Courses* courses = new Courses(inputPanel, priorities);
+    Courses* courses = new Courses(inputPanel, priorities, poller);
     inputPanel->AddPage(courses, "Course Priorities");
     Preferences* preferences = new Preferences(inputPanel, settings);
     inputPanel->AddPage(preferences, "Schedule Preferences");

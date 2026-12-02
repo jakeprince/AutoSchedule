@@ -86,7 +86,7 @@ bool SplitCourseInput(const wxString& input, wxString& subject, wxString& number
     }
     
     // Never reached a digit so no course number
-    if (rawNumber.empty())
+    if (rawNumber.empty() || cleanSubject.empty())
     {
         return false;
     }
