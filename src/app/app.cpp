@@ -1,10 +1,36 @@
 #include "app.h"
 #include "../logic/scheduling.h"
+#include <wx/config.h>
+#include <random>
+#include <string_view>
+#include <string>
 
 wxIMPLEMENT_APP(AutoSchedule);
 
+namespace
+{
+    // Generating topic name, 8 char long, random from alphabet
+    wxString GenerateTopic()
+    {
+        size_t length = 8;
+        const std::string_view alphabet = "abcdefghijklmnopqrstuvwxyz0123456789";
+    
+        std::random_device rando;
+        std::uniform_int_distribution<size_t> pick(0, alphabet.size() - 1);
+    
+        wxString topic;
+        for(size_t i = 0; i < length; ++i)
+        {
+            topic += alphabet[pick(rando)];
+        }
+        return topic;
+    }
+}
+
 bool AutoSchedule::OnInit()
 {
+    LoadConfig();
+    
     api = std::make_unique<SchoolApi>();
     wanted = flatten(priorities);
     poller = std::make_unique<Poller>(600000, *api, preferences, wanted, availableSections, term);
@@ -21,13 +47,52 @@ bool AutoSchedule::OnInit()
     frame = new Dashboard(preferences, schedules, priorities, *poller);
     frame->Show(true);
     poller->Start();
+    
     return true;
 }
 
-void AutoSchedule::OnPreferences(wxCommandEvent&) {
+int AutoSchedule::OnExit()
+{
+    SaveConfig();
+    return wxApp::OnExit();
+}
+
+// Loading config variables on init
+void AutoSchedule::LoadConfig()
+{
+    wxConfigBase* config = wxConfigBase::Get();
+    
+    ntfyEnabled = config->ReadBool("ntfyEnabled", false);
+    ntfyTopic = config->Read("ntfyTopic");
+    
+    // No topic in config
+    if(ntfyTopic.empty())
+    {
+        ntfyTopic = GenerateTopic();
+    }
+    /*
+    As is the generated topic only saves on exit
+    So if there was an unexpected crash then next time app is opened a new topic would be generated
+    */
+}
+
+// Saving config variables on exit
+void AutoSchedule::SaveConfig()
+{
+    wxConfigBase* config = wxConfigBase::Get();
+    
+    config->Write("ntfyEnabled", ntfyEnabled);
+    config->Write("ntfyTopic", ntfyTopic);
+    config->Flush();
+}
+
+void AutoSchedule::OnPreferences(wxCommandEvent&)
+{
     poller->PollNow();
 }
-void AutoSchedule::OnPriorities(wxCommandEvent&) {
+
+void AutoSchedule::OnPriorities(wxCommandEvent&)
+{
     wanted = flatten(priorities);
     poller->PollNow();
 }
@@ -36,28 +101,48 @@ void AutoSchedule::OnSections(wxCommandEvent&) {
     frame->UpdateCalendar(0);
 }
 
-std::vector<Class> AutoSchedule::flatten(const std::vector<std::pair<int, std::vector<Class>>>& pre) {
+std::vector<Class> AutoSchedule::flatten(const std::vector<std::pair<int, std::vector<Class>>>& pre)
+{
     std::vector<Class> ret;
-    for (const std::pair<int, std::vector<Class>>& group : pre) {
+    for (const std::pair<int, std::vector<Class>>& group : pre)
+    {
         ret.insert(ret.end(), group.second.begin(), group.second.end());
     }
     return ret;
 }
 
-void AutoSchedule::SwitchTracker(wxUpdateUIEvent& evt) {
-    if (poller->TurnedOn()) evt.SetText("Pause");
-    else evt.SetText("Resume");
+void AutoSchedule::SwitchTracker(wxUpdateUIEvent& evt)
+{
+    if (poller->TurnedOn())
+    {
+        evt.SetText("Pause");
+    }
+    else
+    {
+        evt.SetText("Resume");
+    }
 }
 
-void AutoSchedule::TrackerTime(wxUpdateUIEvent& evt) {
+void AutoSchedule::TrackerTime(wxUpdateUIEvent& evt)
+{
+
 
 }
 
-void AutoSchedule::RefreshTracker(wxCommandEvent&) {
+void AutoSchedule::RefreshTracker(wxCommandEvent&)
+{
     poller->PollNow();
 }
 
-void AutoSchedule::TrackerAction(wxCommandEvent&) {
-    if (poller->TurnedOn()) poller->Stop();
-    else poller->Start();
+
+void AutoSchedule::TrackerAction(wxCommandEvent&)
+{
+    if (poller->TurnedOn())
+    {
+        poller->Stop();
+    }
+    else
+    {
+        poller->Start();
+    }
 }

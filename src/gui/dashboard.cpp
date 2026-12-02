@@ -2,25 +2,37 @@
 #include "courses.h"
 #include "app/tray.h"
 #include <wx/notebook.h>
+#include <wx/hyperlink.h>
+#include <wx/config.h>
+#include "notificationMenu.h"
+#include "../app/app.h"
+
+// Toggle Button for Enabled/Disabled Button
+#include <wx/tglbtn.h>
 
 Dashboard::Dashboard(Prefs& settings, std::vector<std::vector<std::vector<Course>>>& schedules, std::vector<std::pair<int, std::vector<Class>>>& priorities, Poller& poller) : wxFrame(NULL, wxID_ANY, "AutoSchedule"), poller(poller)
 {
+    
+    // File
     wxMenu* menuFile = new wxMenu;
     menuFile->Append(wxID_ABOUT, "About");
     menuFile->AppendSeparator();
     menuFile->Append(wxID_EXIT, "Exit");
 
+    // Settings
     wxMenu* menuSettings = new wxMenu;
     menuSettings->Append(ID_NotificationSettings, "Notifications");
     menuSettings->Append(ID_TrackerSettings, "Tracker");
     menuSettings->Append(ID_AppSettings, "App");
 
+    // Tracker
     menuTracker = new wxMenu;
     menuTracker->Append(ID_TrackerPoll, "Poll now");
     menuTracker->Append(ID_TrackerPause, "Pause");
     menuTracker->AppendSeparator();
     menuTracker->Append(ID_TrackerTime, " mins since last poll");
 
+    // Menu Bar
     wxMenuBar* menuBar = new wxMenuBar;
     menuBar->Append(menuFile, "File");
     menuBar->Append(menuSettings, "Settings");
@@ -29,6 +41,7 @@ Dashboard::Dashboard(Prefs& settings, std::vector<std::vector<std::vector<Course
     SetMenuBar(menuBar);
 
 
+    // Panel Section
     wxPanel* parentPanel = new wxPanel(this);
 
     calPanel = new Calendar(parentPanel, schedules);
@@ -49,7 +62,10 @@ Dashboard::Dashboard(Prefs& settings, std::vector<std::vector<std::vector<Course
 
     tray = new Tray(this);
     
+    // Binds
     Bind(wxEVT_MENU, &Dashboard::OnSettings, this, ID_AppSettings);
+    Bind(wxEVT_MENU, &Dashboard::OnSettings, this, ID_NotificationSettings);
+    
     Bind(wxEVT_MENU, &Dashboard::OnAbout, this, wxID_ABOUT);
     Bind(wxEVT_MENU, &Dashboard::OnMenuExit, this, wxID_EXIT);
     Bind(wxEVT_CLOSE_WINDOW, &Dashboard::OnClose, this);
@@ -68,7 +84,24 @@ void Dashboard::OnAbout(wxCommandEvent& event)
 
 void Dashboard::OnSettings(wxCommandEvent& event)
 {
-    wxLogMessage("Settings menu here");
+    // User Pressed Notifications
+    if (event.GetId() == ID_NotificationSettings)
+    {
+        NotificationMenu dlg(this, wxGetApp().ntfyTopic, wxGetApp().ntfyEnabled);
+        
+        // When user clicks OK to close dialog box,
+        if (dlg.ShowModal() == wxID_OK)
+        {
+            wxGetApp().ntfyEnabled = dlg.IsNtfyEnabled();
+        }
+    }
+    
+    
+    // User Pressed Tracker
+    
+    
+    // User Pressed App
+    
 }
 
 void Dashboard::OnClose(wxCloseEvent& event)
@@ -89,6 +122,7 @@ void Dashboard::OnClose(wxCloseEvent& event)
     event.Skip();
 }
 
-void Dashboard::UpdateCalendar(int deflt) {
+void Dashboard::UpdateCalendar(int deflt)
+{
     calPanel->loadSchedules(deflt);
 }
