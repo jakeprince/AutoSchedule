@@ -10,7 +10,7 @@
 // Toggle Button for Enabled/Disabled Button
 #include <wx/tglbtn.h>
 
-Dashboard::Dashboard(Prefs& settings, std::vector<std::vector<std::vector<Course>>>& schedules, std::vector<std::pair<int, std::vector<Class>>>& priorities, Poller& poller) : wxFrame(NULL, wxID_ANY, "AutoSchedule"), poller(poller)
+Dashboard::Dashboard(Prefs& settings, std::vector<std::vector<std::vector<Course>>>& schedules, std::vector<std::pair<int, std::vector<Class>>>& priorities, Poller& poller, std::unordered_map<Class, Class>& linked) : wxFrame(NULL, wxID_ANY, "AutoSchedule"), poller(poller), linked(linked)
 {
     
     // File
@@ -47,7 +47,7 @@ Dashboard::Dashboard(Prefs& settings, std::vector<std::vector<std::vector<Course
     calPanel = new Calendar(parentPanel, schedules);
 
     wxNotebook* inputPanel = new wxNotebook(parentPanel, wxID_ANY);
-    Courses* courses = new Courses(inputPanel, priorities, poller);
+    Courses* courses = new Courses(inputPanel, priorities, poller, linked);
     inputPanel->AddPage(courses, "Course Priorities");
     Preferences* preferences = new Preferences(inputPanel, settings);
     inputPanel->AddPage(preferences, "Schedule Preferences");

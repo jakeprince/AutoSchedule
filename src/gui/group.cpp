@@ -5,7 +5,7 @@
 
 wxDEFINE_EVENT(EVT_PRIORITIES_UPDATED, wxCommandEvent);
 
-Group::Group(wxWindow* parent, std::vector<std::pair<int, std::vector<Class>>>& priorities, int ind, Poller& poller) : wxScrolledWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxHSCROLL), priorities(priorities), ind(ind), poller(poller)
+Group::Group(wxWindow* parent, std::vector<std::pair<int, std::vector<Class>>>& priorities, int ind, Poller& poller, std::unordered_map<Class, Class>& linked) : wxScrolledWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxHSCROLL), priorities(priorities), ind(ind), poller(poller), linked(linked)
 {
 	sizer = new wxStaticBoxSizer(wxHORIZONTAL, this, "");
 
@@ -53,7 +53,7 @@ void Group::OnAdd(wxCommandEvent& evt) {
 				wxQueueEvent(this, new wxCommandEvent(EVT_PRIORITIES_UPDATED));
 			}
 		}
-	);
+	, linked);
 }
 
 void Group::OnSpin(wxSpinEvent& evt) {

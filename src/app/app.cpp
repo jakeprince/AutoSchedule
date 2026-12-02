@@ -32,7 +32,7 @@ bool AutoSchedule::OnInit()
     LoadConfig();
     
     api = std::make_unique<SchoolApi>();
-    wanted = flatten(priorities);
+    wanted = flatten(priorities, linked);
     poller = std::make_unique<Poller>(600000, *api, preferences, wanted, availableSections, term);
 
     Bind(EVT_PREFERENCES_UPDATED, &AutoSchedule::OnPreferences, this);
@@ -44,7 +44,7 @@ bool AutoSchedule::OnInit()
     Bind(wxEVT_MENU, &AutoSchedule::RefreshTracker, this, 4);
     Bind(wxEVT_MENU, &AutoSchedule::TrackerAction, this, 5);
 
-    frame = new Dashboard(preferences, schedules, priorities, *poller);
+    frame = new Dashboard(preferences, schedules, priorities, *poller, linked);
     frame->Show(true);
     poller->Start();
     
@@ -93,19 +93,24 @@ void AutoSchedule::OnPreferences(wxCommandEvent&)
 
 void AutoSchedule::OnPriorities(wxCommandEvent&)
 {
-    wanted = flatten(priorities);
+    wanted = flatten(priorities, linked);
     poller->PollNow();
 }
 void AutoSchedule::OnSections(wxCommandEvent&) {
-    schedules = generateSchedules(availableSections, priorities, preferences, 999, 999);
+    schedules = generateSchedules(availableSections, priorities, preferences, 999, 999, linked);
     frame->UpdateCalendar(0);
 }
 
-std::vector<Class> AutoSchedule::flatten(const std::vector<std::pair<int, std::vector<Class>>>& pre)
+std::vector<Class> AutoSchedule::flatten(const std::vector<std::pair<int, std::vector<Class>>>& pre, const std::unordered_map<Class, Class>& linked)
 {
     std::vector<Class> ret;
     for (const std::pair<int, std::vector<Class>>& group : pre)
     {
+        for (const Class& cls : group.second) {
+            if (linked.find(cls) != linked.end()) {
+                ret.push_back(linked.at(cls));
+            }
+        }
         ret.insert(ret.end(), group.second.begin(), group.second.end());
     }
     return ret;

@@ -159,7 +159,7 @@ wxArrayString Preferences::coursesToStrings(std::vector<Course> classes) {
 
 void Preferences::OnStartTime(wxDateEvent& event) {
 	settings.startTime = event.GetDate();
-	wxLogMessage(settings.startTime.FormatISOTime());
+	//wxLogMessage(settings.startTime.FormatISOTime());
 	wxCommandEvent* evt = new wxCommandEvent(EVT_PREFERENCES_UPDATED);
 	wxQueueEvent(this, evt);
 }

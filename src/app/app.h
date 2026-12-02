@@ -88,13 +88,14 @@ private:
     std::vector<std::pair<int, std::vector<Class>>> priorities = {
         //{2, {{"Linear Algebra", "2240", "MAT" }, {"Computer Science I", "1440", "C S"}, {"Calculus I", "1110", "MAT"}}},
         //{1, {{"Software Engineering", "5666", "C S"} , {"Calculus II", "1120", "MAT"}, {"Applied Machine Learning", "4755", "C S"}, {"Computer Science II", "2440", "C S"}}}
-        {2, {{"Computer Systems I", "3481", "C S"}, {"Data Structures", "3460", "C S"}, {"Programming Languages", "3490", "C S"}, {"Software Engineering", "3667", "C S"}, {"Database", "3430", "C S"}}},
-        {1, {{"Technical Writing for Computer Science", "3695", "ENG"}, {"Junior Seminar", "3100", "C S"}}},
-        {1, {{"Introduction to Linear Algebra", "2240", "MAT"}, {"Statistical Data Analysis I", "3850", "STT"}}},
-        {1, {{"Applied Neural Networks", "3750", "C S"}, {"Mobile Device Programming", "3240", "C S"}, {"Simulation", "3463", "C S"}, {"Computational Cryptography", "3770", "C S"}, {"System Administration and Security", "3760", "C S"}, {"Client-side Web Programming", "3440", "C S"}}}
+        {2, {{"COMPUTER SYSTEMS I", "3481", "C S"}, {"DATA STRUCTURES", "3460", "C S"}, {"PROGRAMMING LANGUAGES", "3490", "C S"}, {"SOFTWARE ENGINEERING", "3667", "C S"}, {"DATABASE", "3430", "C S"}}},
+        {1, {{"TECHNICAL WRITING FOR COMP SCI", "3695", "ENG"}, {"JUNIOR SEMINAR", "3100", "C S"}}},
+        {1, {{"INTROD TO LINEAR ALG", "2240", "MAT"}, {"STATISTICAL DATA ANALYSIS", "3850", "STT"}}},
+        {1, {{"APPLIED NEURAL NETWORKS", "3750", "C S"}, {"Simulation", "3463", "C S"}, {"Computational Cryptography", "3770", "C S"}, {"System Administration and Security", "3760", "C S"}, {"Client-side Web Programming", "3440", "C S"}}}
     };
 
     std::unordered_map<Class, std::vector<Course>> availableSections;
+    std::unordered_map<Class, Class> linked;
     std::vector<Class> wanted;
     wxString term = "202710";
 
@@ -110,7 +111,7 @@ private:
     void RefreshTracker(wxCommandEvent&);
     void TrackerAction(wxCommandEvent&);
 
-    std::vector<Class> flatten(const std::vector<std::pair<int, std::vector<Class>>>& pre);
+    std::vector<Class> flatten(const std::vector<std::pair<int, std::vector<Class>>>& pre, const std::unordered_map<Class, Class>& linked);
 };
 
 wxDECLARE_APP(AutoSchedule);

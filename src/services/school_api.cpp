@@ -5,6 +5,7 @@
 #include "../gui/dashboard.h"
 #include <cctype>
 #include <map>
+#include <iterator>
 
 
 // The start of every Banner url
@@ -300,11 +301,23 @@ void SchoolApi::FetchSections(const wxString& term, const wxString& subject, con
 }
 
 
-void SchoolApi::SearchClass(const wxString& term, const wxString& subject, const wxString& courseNumber, std::function<void(bool ok, const Class& srch)> done) {
+void SchoolApi::SearchClass(const wxString& term, const wxString& subject, const wxString& courseNumber, std::function<void(bool ok, const Class& srch)> done, std::unordered_map<Class, Class>& linked) {
     RunSearch(term, subject, courseNumber, 
-        [courseNumber, done](bool ok, const SearchResult& res) {
-            if (ok && res.success && res.totalCount != 0) {
-                done(true, res.sections.begin()->first);
+        [courseNumber, done, &linked](bool ok, const SearchResult& res) {
+            if (ok && res.success && res.totalCount != 0 && !res.sections.empty()) {
+                if (res.sections.size() == 1) {
+                    done(true, res.sections.begin()->first);
+                } else if (res.sections.size() == 2) {
+                    if (res.sections.begin()->second[0].credits == 0) {
+                        linked[std::next(res.sections.begin())->first] = res.sections.begin()->first;
+                        done(true, std::next(res.sections.begin())->first);
+                    } else {
+                        linked[res.sections.begin()->first] = std::next(res.sections.begin())->first;
+                        done(true, res.sections.begin()->first);
+                    }
+                } else {
+                    done(false, Class());
+                }
                 return;
             } else done(false, Class());
         }

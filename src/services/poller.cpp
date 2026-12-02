@@ -54,8 +54,8 @@ bool Poller::TurnedOn() {
 }
 
 
-void Poller::searchClass(const wxString& name, std::function<void(bool ok, const Class& srch)> done) {
+void Poller::searchClass(const wxString& name, std::function<void(bool ok, const Class& srch)> done, std::unordered_map<Class, Class>& linked) {
 	wxString sub, num;
 	SplitCourseInput(name, sub, num);
-	api.SearchClass(term, sub, num, done);
+	api.SearchClass(term, sub, num, done, linked);
 }

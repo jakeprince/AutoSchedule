@@ -12,7 +12,7 @@ wxDECLARE_EVENT(EVT_PRIORITIES_UPDATED, wxCommandEvent);
 class Group : public wxScrolledWindow
 {
 public:
-	Group(wxWindow* parent, std::vector<std::pair<int, std::vector<Class>>>& priorities, int ind, Poller& poller);
+	Group(wxWindow* parent, std::vector<std::pair<int, std::vector<Class>>>& priorities, int ind, Poller& poller, std::unordered_map<Class, Class>& linked);
 	int getInd();
 	void setInd(int index);
 private:
@@ -22,6 +22,7 @@ private:
 	Poller& poller;
 	wxStaticBoxSizer* sizer;
 	wxButton* add;
+	std::unordered_map<Class, Class>& linked;
 
 	void OnAdd(wxCommandEvent& evt);
 	void OnSpin(wxSpinEvent& evt);

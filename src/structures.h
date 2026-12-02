@@ -53,7 +53,7 @@ struct Class {
 	wxString subject;
 
 	bool operator==(const Class& other) const {
-		return (subject == other.subject) && (number == other.number);
+		return (subject == other.subject) && (number == other.number) && (title == other.title);
 	}
 };
 
@@ -61,10 +61,11 @@ namespace std {
 	template <>
 	struct hash<Class> {
 		size_t operator()(const Class& c) const {
-			const size_t numHash = wxStringHash{}(c.number);
-			const size_t subHash = wxStringHash{}(c.subject);
+			size_t seed = wxStringHash{}(c.subject);
 			// Boost hash combine
-			return subHash ^ (numHash + 0x9e3779b9 + (subHash << 6) + (subHash >> 2));
+			seed ^= wxStringHash{}(c.number) + 0x9e3779b9 + (seed << 6) + (seed >> 2);
+			seed ^= wxStringHash{}(c.title) + 0x9e3779b9 + (seed << 6) + (seed >> 2);
+			return seed;
 		}
 	};
 }
@@ -80,4 +81,11 @@ struct Prefs {
 	int minCredits;
 	int maxCredits;
 	std::vector<Course> classes; // Already registered classes
+};
+
+struct Settings {
+	bool ntfyEnabled;
+	wxString ntfyTopic;
+	size_t maxArrangements;
+	size_t maxSchedules;
 };

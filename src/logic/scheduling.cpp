@@ -1,6 +1,6 @@
 #include "scheduling.h"
 
-std::vector<std::vector<std::vector<Course>>> generateSchedules(std::unordered_map<Class, std::vector<Course>> sections, std::vector<std::pair<int, std::vector<Class>>> priorities, Prefs preferences, int numSchedules, int maxArrangements) {
+std::vector<std::vector<std::vector<Course>>> generateSchedules(std::unordered_map<Class, std::vector<Course>> sections, std::vector<std::pair<int, std::vector<Class>>> priorities, Prefs preferences, int numSchedules, int maxArrangements, std::unordered_map<Class, Class> linked) {
 	sections = filterPreferences(sections, preferences);
 
 	std::vector<std::vector<std::vector<Course>>> schedules;
@@ -19,6 +19,13 @@ std::vector<std::vector<std::vector<Course>>> generateSchedules(std::unordered_m
 		std::vector<std::vector<Course>> arrangements;
 		search(0, priorities.size(), 0, i, 1, 0, priorities, {}, generated);
 		for (std::vector<Class> sched : generated) {
+			std::vector<Class> temp = sched;
+			for (const Class& cls : sched) {
+				if (linked.find(cls) != linked.end()) {
+					temp.push_back(linked.at(cls));
+				}
+			}
+			sched = temp;
 			sectionArrangements(0, sched.size(), sections, sched, {}, arrangements, maxArrangements);
 		}
 		if (!arrangements.empty()) schedules.push_back(arrangements);

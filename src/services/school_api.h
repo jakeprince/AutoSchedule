@@ -57,7 +57,7 @@ public:
     
     // Fetches sections for classes already registered for
     void FetchSections(const wxString& term, const wxString& subject, const wxString& courseNumber, const wxString& campus = "", const wxString& instrMethod = "", bool openSections = false);
-    void SearchClass(const wxString& term, const wxString& subject, const wxString& courseNumber, std::function<void(bool ok, const Class& srch)> done);
+    void SearchClass(const wxString& term, const wxString& subject, const wxString& courseNumber, std::function<void(bool ok, const Class& srch)> done, std::unordered_map<Class, Class>& linked);
     
 private:
     

@@ -2,12 +2,12 @@
 #include "group.h"
 
 
-Courses::Courses(wxWindow* parent, std::vector<std::pair<int, std::vector<Class>>>& coursePriorities, Poller& poller) : wxScrolledWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxVSCROLL), coursePriorities(coursePriorities), poller(poller)
+Courses::Courses(wxWindow* parent, std::vector<std::pair<int, std::vector<Class>>>& coursePriorities, Poller& poller, std::unordered_map<Class, Class>& linked) : wxScrolledWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxVSCROLL), coursePriorities(coursePriorities), poller(poller), linked(linked)
 {
 	sizer = new wxStaticBoxSizer(wxVERTICAL, this, "");
 
 	for (int i = 0; i < coursePriorities.size(); i++) {
-		groups.push_back(new Group(sizer->GetStaticBox(), coursePriorities, i, poller));
+		groups.push_back(new Group(sizer->GetStaticBox(), coursePriorities, i, poller, linked));
 	}
 	for (Group* group : groups) {
 		sizer->Add(group, 0, wxEXPAND);
@@ -23,7 +23,7 @@ Courses::Courses(wxWindow* parent, std::vector<std::pair<int, std::vector<Class>
 
 void Courses::OnNewGroup(wxCommandEvent&) {
 	coursePriorities.push_back({0,{}});
-	groups.push_back(new Group(sizer->GetStaticBox(), coursePriorities, coursePriorities.size() - 1, poller));
+	groups.push_back(new Group(sizer->GetStaticBox(), coursePriorities, coursePriorities.size() - 1, poller, linked));
 	sizer->Insert(sizer->GetItemCount() - 1, groups.back(), 0, wxEXPAND);
 	FitInside();
 	this->Layout();

@@ -12,11 +12,12 @@
 class Courses : public wxScrolledWindow
 {
 public:
-	Courses(wxWindow* parent, std::vector<std::pair<int, std::vector<Class>>>& coursePriorities, Poller& poller);
+	Courses(wxWindow* parent, std::vector<std::pair<int, std::vector<Class>>>& coursePriorities, Poller& poller, std::unordered_map<Class, Class>& linked);
 
 private:
 	std::vector<Group*> groups;
 	std::vector<std::pair<int, std::vector<Class>>>& coursePriorities;
+	std::unordered_map<Class, Class>& linked;
 
 	wxStaticBoxSizer* sizer;
 
