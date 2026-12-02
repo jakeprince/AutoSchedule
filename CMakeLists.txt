@@ -21,6 +21,7 @@ add_executable(AutoSchedule WIN32 MACOSX_BUNDLE
 	src/gui/preferences.cpp
     src/gui/course_card.cpp
 	src/gui/calendar.cpp
+    src/gui/notificationMenu.cpp
 	src/services/school_api.cpp
     src/services/parsing.cpp
 	src/services/poller.cpp

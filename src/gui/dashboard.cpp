@@ -4,6 +4,8 @@
 #include <wx/notebook.h>
 #include <wx/hyperlink.h>
 #include <wx/config.h>
+#include "notificationMenu.h"
+#include "../app/app.h"
 
 // Toggle Button for Enabled/Disabled Button
 #include <wx/tglbtn.h>
@@ -82,50 +84,15 @@ void Dashboard::OnAbout(wxCommandEvent& event)
 
 void Dashboard::OnSettings(wxCommandEvent& event)
 {
-    // users specific ntfy topic name
-    wxConfigBase* config = wxConfig::Get();
-    wxString topic = config->Read( "ntfyTopic", "");
-    
-    // Ntfy Enabled from config
-    // Default false so if they don't set it up, we aren't sending unnecessary notifications
-    bool ntfyEnabled = wxConfigBase::Get()->ReadBool("NtfyEnabled", false);
-    
     // User Pressed Notifications
     if (event.GetId() == ID_NotificationSettings)
     {
-        // Dialog Box in order to link directl
-        wxDialog dlgBox(this, wxID_ANY, "Notifications");
-        wxBoxSizer* sizer = new wxBoxSizer(wxVERTICAL);
+        NotificationMenu dlg(this, wxGetApp().ntfyTopic, wxGetApp().ntfyEnabled);
         
-        dlgBox.SetSizer(sizer);
-        
-        sizer->Add(new wxStaticText(&dlgBox, wxID_ANY, "Get Mobile Notifications via the ntfy app"), 0, wxALL, 10);
-        sizer->Add(new wxHyperlinkCtrl(&dlgBox, wxID_ANY, "Apple App Store", "https://apps.apple.com/us/app/ntfy/id1625396347"), 0, wxLEFT | wxRIGHT | wxBOTTOM, 10);
-        sizer->Add(new wxHyperlinkCtrl(&dlgBox, wxID_ANY, "Google Play Store", "https://play.google.com/store/apps/details?id=io.heckel.ntfy&pcampaignid=web_share"), 0, wxLEFT | wxRIGHT | wxBOTTOM, 10);
-        sizer->Add(new wxStaticText(&dlgBox, wxID_ANY, wxString::Format("Once Downloaded:\n" "Open the App \n" "Tap + in Top Right Corner \n" "Add Your Topic Name \n" "Tap Subscribe \n \n" "Your Topic Name: %s \n \n", topic)), 0, wxALL, 10);
-        sizer->Add(new wxStaticText(&dlgBox, wxID_ANY, "Ntfy Notifications:\n" "(click to enable/disable)"), 0, wxALIGN_CENTER_HORIZONTAL, 10);
-        wxToggleButton* toggle = new wxToggleButton(&dlgBox, wxID_ANY, ntfyEnabled ? "Enabled" : "Disabled");
-                
-        toggle->SetValue(ntfyEnabled);
-        toggle->SetMinSize(wxSize(100, -1));
-        
-        toggle->Bind(wxEVT_TOGGLEBUTTON, [toggle](wxCommandEvent& e)
+        // When user clicks OK to close dialog box,
+        if (dlg.ShowModal() == wxID_OK)
         {
-            toggle->SetLabel(e.IsChecked() ? "Enabled" : "Disabled");
-        });
-        
-        sizer->Add(toggle, 0, wxALIGN_CENTER_HORIZONTAL | wxRIGHT, 8);
-        sizer->Add(dlgBox.CreateButtonSizer(wxOK), 0, wxALIGN_CENTER | wxALL, 10);
-
-        dlgBox.SetMinSize(wxSize(800, 200));
-        dlgBox.SetSizerAndFit(sizer);
-        
-        // When user clicks OK to close dialog box, save NtfyEnabled into Config
-        if (dlgBox.ShowModal() == wxID_OK)
-        {
-            wxConfigBase::Get()->Write("NtfyEnabled", toggle->GetValue());
-            // flush so written immediately
-            wxConfigBase::Get()->Flush();
+            wxGetApp().ntfyEnabled = dlg.IsNtfyEnabled();
         }
     }
     

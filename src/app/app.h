@@ -1,3 +1,5 @@
+#pragma once
+
 #include <wx/wx.h>
 #include "structures.h"
 #include <vector>
@@ -13,7 +15,15 @@ class AutoSchedule : public wxApp
 {
 public:
     virtual bool OnInit();
+    virtual int OnExit();
+    
+    bool ntfyEnabled = false;
+    wxString ntfyTopic;
 private:
+    
+    void LoadConfig();
+    void SaveConfig();
+    
     Dashboard* frame;
 
     // For testing, this will be created on demand
@@ -44,6 +54,7 @@ private:
         {2, 1030, 1120, "Anne Belk", "316"},
         {3, 1300, 1350, "Anne Belk", "102"}
     } };
+
     //std::vector<std::vector<std::vector<Course>>> schedules = { {
     //    {cs1440, mat2240, eng3695},
     //    {cs2440, mat1120, uc1000},
@@ -56,6 +67,7 @@ private:
     //    {cs1440, mat2240, eng3695},
     //    {cs2440, mat1120, uc1000}
     //} };
+
     // For testing
     std::vector<std::vector<std::vector<Course>>> schedules;
 
@@ -72,6 +84,7 @@ private:
         18,
         {cs1440, cs2440, mat2240}
     };
+    
     std::vector<std::pair<int, std::vector<Class>>> priorities = {
         //{2, {{"Linear Algebra", "2240", "MAT" }, {"Computer Science I", "1440", "C S"}, {"Calculus I", "1110", "MAT"}}},
         //{1, {{"Software Engineering", "5666", "C S"} , {"Calculus II", "1120", "MAT"}, {"Applied Machine Learning", "4755", "C S"}, {"Computer Science II", "2440", "C S"}}}
@@ -99,3 +112,5 @@ private:
 
     std::vector<Class> flatten(const std::vector<std::pair<int, std::vector<Class>>>& pre);
 };
+
+wxDECLARE_APP(AutoSchedule);

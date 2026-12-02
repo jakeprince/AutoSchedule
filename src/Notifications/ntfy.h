@@ -24,16 +24,10 @@ public:
     
     explicit Ntfy(const wxString& baseUrl = "https://ntfy.sh/");
     
-    wxString GetTopic() const
-    {
-        return topic;
-    }
-    
     void Send(const NtfyMessage& msg);
     void Send(const wxString& message);
     
 private:
     
-    wxString topic;
     wxString serverUrl;
 };
