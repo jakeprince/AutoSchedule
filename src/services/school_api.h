@@ -80,6 +80,9 @@ private:
     // (started, completed, failed, ... etc.)
     void OnState(wxWebRequestEvent& evt);
     
+
+    void FetchPage(const wxString& url, int offset, const SearchResult& soFar, SearchCallback done, Callback fail);
+
     //Hold cookies
     wxWebSession m_session = wxWebSession::New();
     

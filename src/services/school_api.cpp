@@ -162,6 +162,63 @@ void SchoolApi::OnState(wxWebRequestEvent& evt)
 }
 
 
+void SchoolApi::FetchPage(const wxString& url, int offset, const SearchResult& soFar, SearchCallback done, Callback fail) {
+    wxString searchURL = url + "&pageOffset=" + std::to_string(offset) + "&pageMaxSize=" + std::to_string(500);
+
+    Send(searchURL,
+
+        // Runs if step 2 was success
+        // Parse the body
+        [=](bool, const wxString& responseBody)
+        {
+            // wxString -> UTF-8
+            // JSON library works in UTF-8
+            std::string jsonText = std::string(responseBody.utf8_str());
+
+            SearchResult result;
+            std::string errorMessage;
+
+
+            // Parse failure, log the reason, tell callers it fail
+            if (!ParseSearchResult(jsonText, result, errorMessage))
+            {
+                wxLogDebug("Could not parse classes: %s", wxString::FromUTF8(errorMessage.c_str()));
+                done(false, SearchResult());
+                return;
+            }
+
+            // Banner said search failed
+            if (!result.success)
+            {
+                //wxLogDebug("Banner reported failure for %s %s", subject, courseNumber);
+                done(false, SearchResult());
+                return;
+            }
+
+            SearchResult merged = soFar;
+            size_t pageCount = 0;
+
+            for (const std::pair<const Class, std::vector<Course>>& cls : result.sections) {
+                std::vector<Course>& sections = merged.sections[cls.first];
+                sections.insert(sections.end(), cls.second.begin(), cls.second.end());
+                pageCount += cls.second.size();
+            }
+
+            merged.success = true;
+            merged.totalCount = result.totalCount;
+
+            int nextOffset = offset + 500;
+
+            if (pageCount == 0 || nextOffset >= result.totalCount) done(true, merged);
+            else FetchPage(url, nextOffset, merged, done, fail);
+            // Handing parsed sections back to whoever called
+        },
+
+        // If step 2 fails, tell the GUI
+        fail);
+}
+
+
 // The POST, GET, parse, call done
 void SchoolApi::RunSearch(const wxString& term, const wxString& subject, const wxString& courseNumber, SearchCallback done, const wxString& campus, const wxString& instrMethod, const bool openSections)
 {
@@ -196,13 +253,11 @@ void SchoolApi::RunSearch(const wxString& term, const wxString& subject, const w
             // Step 2: GET the class data
             wxString url = kBase + "searchResults/searchResults"
                     "?uniqueSessionId=" + sessionID +
-                    "&pageMaxSize=2000"
                     "&txt_term=" + UrlEncode(term) +
                     "&txt_subject=" + UrlEncode(bannerSubject) +
                     "&txt_courseNumber=" + UrlEncode(courseNumber) +
                     "&startDatepicker="
                     "&endDatepicker="
-                    "&pageOffset=0"
                     "&sortColumn=subjectDescription"
                     "&sortDirection=asc";
                 
@@ -223,43 +278,8 @@ void SchoolApi::RunSearch(const wxString& term, const wxString& subject, const w
                 url+= "&txt_campus=" + UrlEncode(campus);
             }
             
-        
-            Send(url,
-                         
-                // Runs if step 2 was success
-                // Parse the body
-                [=](bool, const wxString& responseBody)
-                {
-                    // wxString -> UTF-8
-                    // JSON library works in UTF-8
-                    std::string jsonText = std::string(responseBody.utf8_str());
-                            
-                    SearchResult result;
-                    std::string errorMessage;
-                            
-                
-                    // Parse failure, log the reason, tell callers it fail
-                    if (!ParseSearchResult(jsonText, result, errorMessage))
-                    {
-                        wxLogDebug("Could not parse classes: %s", wxString::FromUTF8(errorMessage.c_str()));
-                        done(false, SearchResult());
-                        return;
-                    }
-                
-                    // Banner said search failed
-                    if (!result.success)
-                    {
-                        wxLogDebug("Banner reported failure for %s %s", subject, courseNumber);
-                        done(false, SearchResult());
-                        return;
-                    }
-                    
-                // Handing parsed sections back to whoever called
-                done(true, result);
-                },
-                 
-            // If step 2 fails, tell the GUI
-            fail);
+            FetchPage(url, 0, SearchResult(), done, fail);
+            
         },
          
     // If step 1 fails, tell the GUI

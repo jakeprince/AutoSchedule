@@ -44,8 +44,7 @@ void Poller::PollNow() {
 void Poller::OnReturn(bool ok, const std::unordered_map<Class, std::vector<Course>>& sections) {
 	if (ok) {
 		this->sections = sections;
-		wxCommandEvent* evt = new wxCommandEvent(EVT_SECTIONS_UPDATED);
-		wxQueueEvent(this, evt);
+		wxQueueEvent(this, new wxCommandEvent(EVT_SECTIONS_UPDATED));
 	}
 	busy = false;
 }
