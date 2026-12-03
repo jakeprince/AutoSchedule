@@ -39,67 +39,47 @@ private:
         {1, 1100, 1215, "Walker", "221"},
         {3, 1100, 1215, "Walker", "221"}
     } };
-    Course eng3695 = { "Technical Writing", "3695", "ENG", {
-        {0, 1030, 1120, "Sanford", "316"},
-        {2, 1030, 1120, "Sanford", "316"},
-        {3, 1300, 1350, "I.G. Greer", "102"}
-    } };
     Course cs2440 = { "Computer Science II", "2440", "C S", {
         {0, 900, 950, "Anne Belk", "301D"},
         {4, 900, 950, "Anne Belk", "301D"}
     } };
-    Course mat1120 = { "Calculus II", "1120", "MAT", {
-        {0, 1100, 1215, "Walker", "221"},
-        {2, 900, 1015, "Walker", "221"}
-    } };
-    Course uc1000 = { "Freshman Seminar", "1000", "UC", {
-        {1, 1030, 1120, "Anne Belk", "316"},
-        {2, 1030, 1120, "Anne Belk", "316"},
-        {3, 1300, 1350, "Anne Belk", "102"}
-    } };
-
-    //std::vector<std::vector<std::vector<Course>>> schedules = { {
-    //    {cs1440, mat2240, eng3695},
-    //    {cs2440, mat1120, uc1000},
-    //    {cs1440, mat2240, eng3695},
-    //    {cs2440, mat1120, uc1000},
-    //    {cs1440, mat2240, eng3695},
-    //    {cs2440, mat1120, uc1000},
-    //    {cs1440, mat2240, eng3695},
-    //    {cs2440, mat1120, uc1000},
-    //    {cs1440, mat2240, eng3695},
-    //    {cs2440, mat1120, uc1000}
-    //} };
 
     // For testing
-    std::vector<std::vector<std::vector<Course>>> schedules = { // Schedules
+    std::vector<std::vector<std::vector<Course>>> schedules = std::vector<std::vector<std::vector<Course>>>(1, std::vector<std::vector<Course>>(1));
+    /* This messed with stuff, better to have clean slate on load
+    { // Schedules
         { // Arrangements
             {cs1440, mat2240} // Arrangement
         } 
     };
+     */
 
     // This will be loaded from config when done
-    Prefs preferences = {
+    Prefs preferences =
+    {
         000,
         800,
-        {"Chad Waters", "Joel Swanson"},
-        "Hickory",
+        {},
+        "Boone",
         {true, true, false},
-        {true, true, true, true, false},
+        {true, true, true, true, true},
         6,
         12,
         18,
         {cs1440, cs2440, mat2240}
     };
     
-    std::vector<std::pair<int, std::vector<Class>>> priorities = {
-        //{2, {{"Linear Algebra", "2240", "MAT" }, {"Computer Science I", "1440", "C S"}, {"Calculus I", "1110", "MAT"}}},
-        //{1, {{"Software Engineering", "5666", "C S"} , {"Calculus II", "1120", "MAT"}, {"Applied Machine Learning", "4755", "C S"}, {"Computer Science II", "2440", "C S"}}}
+    std::vector<std::pair<int, std::vector<Class>>> priorities;
+    
+    // Demo Defaults?
+    /*=
+    {
         {2, {{"COMPUTER SYSTEMS I", "3481", "C S"}, {"DATA STRUCTURES", "3460", "C S"}, {"PROGRAMMING LANGUAGES", "3490", "C S"}, {"SOFTWARE ENGINEERING", "3667", "C S"}, {"DATABASE", "3430", "C S"}}},
         {1, {{"TECHNICAL WRITING FOR COMP SCI", "3695", "ENG"}, {"JUNIOR SEMINAR", "3100", "C S"}}},
         {1, {{"INTROD TO LINEAR ALG", "2240", "MAT"}, {"STATISTICAL DATA ANALYSIS", "3850", "STT"}}},
         {1, {{"APPLIED NEURAL NETWORKS", "3750", "C S"}, {"Simulation", "3463", "C S"}, {"Computational Cryptography", "3770", "C S"}, {"System Administration and Security", "3760", "C S"}, {"Client-side Web Programming", "3440", "C S"}}}
     };
+     */
 
     std::unordered_map<Class, std::vector<Course>> availableSections;
     std::unordered_map<Class, Class> linked;

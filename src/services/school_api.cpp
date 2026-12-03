@@ -11,11 +11,7 @@
 // The start of every Banner url
 static const wxString kBase = "https://bannerxe.appstate.edu/StudentRegistrationSsb/ssb/";
 
-
-// Creates the event objects
-// Don't add this anywhere else
 wxDEFINE_EVENT(EVT_SECTION_LOADED, SectionEvent);
-
 
 // Constructor
 SchoolApi::SchoolApi()
@@ -59,8 +55,6 @@ static wxString UrlEncode(const wxString& s)
 
 
 // maps what user might type to exact subject code
-// cs -> C S
-// CS -> C S
 static wxString NormalizeSubject(const wxString& subject)
 {
     
@@ -89,7 +83,7 @@ static wxString NormalizeSubject(const wxString& subject)
     };
     
     
-    // Removes spaces so stuff like "Comp Sci" still returns C S
+    // Removes spaces so stuff like "C   S" still returns "C S"
     wxString key = subject;
     key.Replace(" ", "");
     
@@ -242,23 +236,17 @@ void SchoolApi::RunSearch(const wxString& term, const wxString& subject, const w
     // Turning user typed subject into subject accepted by banner
     const wxString bannerSubject = NormalizeSubject(subject);
     
-    // sessionID only needs to be the same input for the POST and the GET
-    // doesn't actually need to be anything specific
-    // getting the UTC pretty much makes sure that it wont be the same as any other
-    // since identical timestamps down to the millisecond is very unlikely
+    // sessionID just needs to be the same input for the POST and the GET
     wxString sessionID = wxString::Format("%s%lld", wxString::FromUTF8("ab12c"),
             (long long)wxGetUTCTimeMillis().GetValue());
     
     // Every failure reports the same way
-    // Defined once so I dont have to repeat for each step
     auto fail = [done](bool, const wxString& errorText)
     {
         wxLogDebug("Banner request failed: %s", errorText);
         done(false, SearchResult());
     };
-    
-    // [=] in each lambda essentially means "copy the variables I use into this piece of code so it can use them later"
-        
+            
     // Step 1: POST the term
     Send(kBase + "term/search?mode=search",
                  
@@ -341,7 +329,6 @@ void SchoolApi::SearchClass(const wxString& term, const wxString& subject, const
 
 
 // Fetching the sections for a list of classes
-// Only really gonna be used by the algorithm I think, maybe the poller
 // openOnly for fetching only the open sections
 void SchoolApi::FetchSectionsForClasses(const wxString& term, const std::vector<Class>& wanted, ClassSectionsCallback done, bool openOnly, const wxString& campus)
 {

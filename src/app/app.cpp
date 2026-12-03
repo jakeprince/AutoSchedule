@@ -4,7 +4,7 @@
 #include <fstream>
 #include "app.h"
 #include "../logic/scheduling.h"
-#include "../Notifications/ntfy.h"
+#include "../notifications/ntfy.h"
 #include "../services/parsing.h"
 
 wxIMPLEMENT_APP(AutoSchedule);

@@ -97,13 +97,7 @@ bool SplitCourseInput(const wxString& input, wxString& subject, wxString& number
 }
 
 
-
-// template <typename T> means that this function works for any type
-
 // Params:
-//  jsonObject - the JSON object
-//  keyName    - the name of the field
-//  fallback   - what to return if field is missing or null
 template <typename ValueType>
 static ValueType GetOr(const json& jsonObject, const char* keyName, ValueType fallback)
 {
@@ -119,33 +113,6 @@ static ValueType GetOr(const json& jsonObject, const char* keyName, ValueType fa
     // key exists and has real value, so convert it to ValueType
     return foundEntry->get<ValueType>();
 }
-
-// from_json for Meeting
-// nlohmann calls this when we .get<Meeting>()
-// meetingTimeJson is the meetingTime object, and we fill in meeting
-void from_json(const json& meetingTimeJson, Meeting& meeting)
-{
-    // the "" fallback means null or missing value
-    // having std::string in <> chooses which type GetOr returns
-    meeting.start     = std::stoi(GetOr<std::string>(meetingTimeJson, "beginTime", ""));
-    meeting.end       = std::stoi(GetOr<std::string>(meetingTimeJson, "endTime", ""));
-    meeting.building  = GetOr<std::string>(meetingTimeJson, "building", "");
-    meeting.room      = GetOr<std::string>(meetingTimeJson, "room", "");
-    //meeting.startDate = GetOr<std::string>(meetingTimeJson, "startDate", "");
-    //meeting.endDate   = GetOr<std::string>(meetingTimeJson, "endDate", "");
-    
-    
-    // checks the boolean in the JSON, false is the fallback if any of them are empty or null
-    //if (GetOr<bool>(meetingTimeJson, "sunday", false)) meeting.days += 'U';
-    //if (GetOr<bool>(meetingTimeJson, "monday", false)) meeting.days += 'M';
-    //if (GetOr<bool>(meetingTimeJson, "tuesday", false)) meeting.days += 'T';
-    //if (GetOr<bool>(meetingTimeJson, "wednesday", false)) meeting.days += 'W';
-    //if (GetOr<bool>(meetingTimeJson, "thursday", false)) meeting.days += 'R';
-    //if (GetOr<bool>(meetingTimeJson, "friday", false)) meeting.days += 'F';
-    //if (GetOr<bool>(meetingTimeJson, "saturday", false)) meeting.days += 'S';
-
-}
-
 
 // from_json for Section
 // nlohmann calls this when we .get<Section>()
@@ -169,8 +136,6 @@ void from_json(const json& sectionJson, Course& section)
     // credits seem to either be stored in creditHours or creditHourLow or creditHourHigh, this checks them in correct order
     section.credits = GetOr<int>(sectionJson, "creditHours", GetOr<int>(sectionJson, "creditHourLow", GetOr<int>(sectionJson, "creditHourHigh", 0)));
     
-    // faculty seems to be an array, I don't know why so we're just gonna take the first entry
-    // Might need to change this later if we find out courses can have more than one instructor
     section.instructor = "Staff";
     auto facultyList = sectionJson.find("faculty");
     if (facultyList != sectionJson.end() && facultyList->is_array() && !facultyList->empty())
@@ -223,10 +188,6 @@ void from_json(const json& sectionJson, Course& section)
                 if (GetOr<bool>(*meetingTimeField, "thursday", false)) section.meetings.push_back({ 3, meetStart, meetEnd, meetBuilding, meetRoom });
                 if (GetOr<bool>(*meetingTimeField, "friday", false)) section.meetings.push_back({ 4, meetStart, meetEnd, meetBuilding, meetRoom });
                 if (GetOr<bool>(*meetingTimeField, "saturday", false)) section.meetings.push_back({ 5, meetStart, meetEnd, meetBuilding, meetRoom });
-                
-                // get<Meeting>() triggers the from_json(json, Meeting&)
-                // push_back adds it to the end of the vector
-                //section.meetings.push_back(meetingTimeField->get<Meeting>());
             }
         }
     }
@@ -235,8 +196,6 @@ void from_json(const json& sectionJson, Course& section)
 // ParseSearchResult
 // This is what the GUI calls
 // Runs all the steps
-// we build everything in a local 'parsedResult' and copy it into 'resultOut' at the end
-// ^ this avoids returning a hald empty resultOut
 bool ParseSearchResult(const std::string& jsonText, SearchResult& resultOut, std::string& errorMessage)
 {
     errorMessage.clear();
@@ -265,7 +224,6 @@ bool ParseSearchResult(const std::string& jsonText, SearchResult& resultOut, std
         if (sectionsJson != rootJson.end() && !sectionsJson->is_null())
         {
             // Exists but is not array
-            // Obviously shouldn't happen, is an error
             if (!sectionsJson->is_array())
             {
                 errorMessage = "\"data\" is not an array";

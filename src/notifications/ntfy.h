@@ -1,11 +1,5 @@
 //  ntfy.h
 
-/* Notes:
-Only needs a simple POST to a "topic" over HTTP
-Errors are invisible right now, add <functional> and callbacks in order to show errors
-Can add tags, priority, and more later
- */
-
 #pragma once
 
 #include <wx/wx.h>
@@ -18,7 +12,6 @@ struct NtfyMessage
     wxString title;
 };
 
-// wxEventHandler because wxWebRequest returns an event
 class Ntfy : public wxEvtHandler
 {
 public:

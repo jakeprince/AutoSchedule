@@ -26,7 +26,7 @@ add_executable(AutoSchedule WIN32 MACOSX_BUNDLE
     src/services/parsing.cpp
 	src/services/poller.cpp
 	src/logic/scheduling.cpp
-    src/Notifications/ntfy.cpp
+    src/notifications/ntfy.cpp
 )
 target_compile_features(AutoSchedule PRIVATE cxx_std_17)
 target_include_directories(AutoSchedule PRIVATE src)

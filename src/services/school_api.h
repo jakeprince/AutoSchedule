@@ -11,7 +11,6 @@
 #include <set>
 
 
-// Events used cause now any part of app can listen with a bind
 // Event for when a FetchSections event completes
 class SectionEvent;
 wxDECLARE_EVENT(EVT_SECTION_LOADED, SectionEvent);
@@ -70,10 +69,6 @@ private:
     void RunSearch(const wxString& term, const wxString& subject, const wxString& courseNumber, SearchCallback done, const wxString& campus = "", const wxString& instrMethod = "" , bool openSections = false);
     
     // Sends ONE request (GET, or POST if postBody is non-empty)
-    // url      - where to send
-    // onOk     - code to run if request successfull
-    // onFail   - code to run if request failed
-    // postBody - "input" info for a POST. Leave empty for a GET
     void Send(const wxString& url, Callback onOk, Callback onFail, const wxString& postBody = "");
     
     // wxWidgets calls this automatically whenever the request changes state

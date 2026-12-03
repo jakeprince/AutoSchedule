@@ -96,12 +96,6 @@ void Dashboard::OnSettings(wxCommandEvent& event)
         }
     }
     
-    
-    // User Pressed Tracker
-    
-    
-    // User Pressed App
-    
 }
 
 void Dashboard::OnClose(wxCloseEvent& event)

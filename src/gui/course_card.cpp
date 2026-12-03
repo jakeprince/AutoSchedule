@@ -38,7 +38,6 @@ CourseCard::CourseCard(wxWindow* parent, const Course& section)
                         wxDefaultPosition, wxDefaultSize, wxST_ELLIPSIZE_END);
                             titleLabel->SetFont(titleLabel->GetFont().Bold());
     
-    // Don't seem to need to format any of this, works as is
     wxStaticText* idLabel = new wxStaticText(this, wxID_ANY,
                 wxString::Format("%s %s  |  CRN %s  |  %d credits",
                         section.subject, section.number, section.crn, section.credits));

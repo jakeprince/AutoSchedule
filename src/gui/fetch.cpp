@@ -10,7 +10,6 @@ Fetch::Fetch(wxWindow* parent) : wxPanel(parent)
     fetchOutput = new wxTextCtrl(this, wxID_ANY, "", wxDefaultPosition, wxSize(-1, 50), wxTE_MULTILINE | wxTE_READONLY);
 
     // Scrollable List of Cards
-    // Vertical Scrolling only
     resultsArea = new wxScrolledWindow(this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxVSCROLL);
     resultsArea->SetScrollRate(0,10);
     resultsSizer = new wxBoxSizer(wxVERTICAL);
@@ -41,10 +40,8 @@ Fetch::Fetch(wxWindow* parent) : wxPanel(parent)
 // Removes every card from results area
 void Fetch::ClearResults()
 {
-    // delete the card windows
     resultsSizer->Clear(true);
     
-    // Recompute scrollable size
     resultsArea->FitInside();
 }
 
@@ -53,10 +50,8 @@ void Fetch::ClearResults()
 void Fetch::ShowResults(const SearchResult& result)
 {
     // Freeze stops repainting until thaw
-    // Without it screen can flicker
     resultsArea->Freeze();
     
-    // Clear again just to be safe
     resultsSizer->Clear(true);
     
     for (const auto& entry : result.sections)
