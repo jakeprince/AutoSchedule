@@ -77,8 +77,8 @@ private:
 
     // This will be loaded from config when done
     Prefs preferences = {
-        wxDateTime(0, 0, 0),
-        wxDateTime(8, 0, 0),
+        000,
+        800,
         {"Chad Waters", "Joel Swanson"},
         "Hickory",
         {true, true, false},
