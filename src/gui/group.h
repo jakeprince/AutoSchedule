@@ -26,4 +26,6 @@ private:
 
 	void OnAdd(wxCommandEvent& evt);
 	void OnSpin(wxSpinEvent& evt);
+
+	void OnClick(wxCommandEvent& evt);
 };

@@ -1,6 +1,8 @@
 #include "group.h"
 #include <wx/spinctrl.h>
 #include <wx/textdlg.h>
+#include <utility>
+#include <algorithm>
 
 
 wxDEFINE_EVENT(EVT_PRIORITIES_UPDATED, wxCommandEvent);
@@ -19,6 +21,7 @@ Group::Group(wxWindow* parent, std::vector<std::pair<int, std::vector<Class>>>& 
 		buttons.push_back(new wxButton(sizer->GetStaticBox(), wxID_ANY, course.subject + " " + course.number, wxDefaultPosition, wxSize(70, 50)));
 	}
 	for (wxButton* button : buttons) {
+		button->Bind(wxEVT_BUTTON, &Group::OnClick, this);
 		sizer->Add(button, 0);
 	}
 	add = new wxButton(sizer->GetStaticBox(), wxID_ANY, "Add", wxDefaultPosition, wxSize(50, 30));
@@ -59,7 +62,9 @@ void Group::OnAdd(wxCommandEvent& evt) {
 					}
 				}
 				priorities[ind].second.push_back(srch);
-				buttons.push_back(new wxButton(sizer->GetStaticBox(), wxID_ANY, srch.subject + " " + srch.number, wxDefaultPosition, wxSize(70, 50)));
+				wxButton* button = new wxButton(sizer->GetStaticBox(), wxID_ANY, srch.subject + " " + srch.number, wxDefaultPosition, wxSize(70, 50));
+				button->Bind(wxEVT_BUTTON, &Group::OnClick, this);
+				buttons.push_back(button);
 				sizer->Insert(sizer->GetItemCount() - 1, buttons.back(), 0);
 				FitInside();
 				this->Layout();
@@ -71,5 +76,54 @@ void Group::OnAdd(wxCommandEvent& evt) {
 
 void Group::OnSpin(wxSpinEvent& evt) {
 	priorities[ind].first = evt.GetValue();
+	wxQueueEvent(this, new wxCommandEvent(EVT_PRIORITIES_UPDATED));
+}
+
+void Group::OnClick(wxCommandEvent& evt) {
+	wxButton* button = (wxButton*)evt.GetEventObject();
+	int position = std::find(buttons.begin(), buttons.end(), button) - buttons.begin();
+	Class cls = priorities[ind].second[position];
+	wxMenu menu;
+	menu.Append(wxID_ANY, cls.title)->Enable(false);
+	menu.AppendSeparator();
+
+	enum {
+		ID_LEFT = wxID_HIGHEST + 1,
+		ID_RIGHT,
+		ID_DELETE
+	};
+	menu.Append(ID_LEFT, L"\U0001F868 Move Left \U0001F868")->Enable(position > 0);
+	menu.Append(ID_RIGHT, L"\U0001F86A Move Right \U0001F86A")->Enable(position < (buttons.size() - 1));
+	menu.Append(ID_DELETE, "Remove");
+
+	int choice = button->GetPopupMenuSelectionFromUser(menu);
+
+	switch (choice) {
+	case ID_LEFT:
+		std::swap(buttons[position], buttons[position - 1]);
+		std::swap(priorities[ind].second[position], priorities[ind].second[position - 1]);
+		sizer->Detach(button);
+		sizer->Insert(position, button);
+		break;
+	case ID_RIGHT:
+		std::swap(buttons[position], buttons[position + 1]);
+		std::swap(priorities[ind].second[position], priorities[ind].second[position + 1]);
+		sizer->Detach(button);
+		sizer->Insert(position + 2, button);
+		break;
+	case ID_DELETE:
+		sizer->Detach(button);
+		button->Hide();
+		buttons.erase(buttons.begin() + position);
+		priorities[ind].second.erase(priorities[ind].second.begin() + position);
+		CallAfter([button] {button->Destroy();});
+		break;
+	default:
+		return;
+		break;
+	}
+
+	FitInside();
+	Layout();
 	wxQueueEvent(this, new wxCommandEvent(EVT_PRIORITIES_UPDATED));
 }
