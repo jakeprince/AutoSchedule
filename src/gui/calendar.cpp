@@ -1,5 +1,6 @@
 #include "calendar.h"
 #include <wx/choice.h>
+#include <wx/msgdlg.h>
 
 Calendar::Calendar(wxWindow* parent, std::vector<std::vector<std::vector<Course>>>& schedules, int deflt) : wxPanel(parent), schedules(schedules)
 {
@@ -18,6 +19,7 @@ Calendar::Calendar(wxWindow* parent, std::vector<std::vector<std::vector<Course>
 	controls->Add(schedChoice, 1, wxEXPAND);
 	controls->Add(arrangChoice, 1, wxEXPAND);
 	wxButton* regi = new wxButton(this, wxID_ANY, "Register");
+	regi->Bind(wxEVT_BUTTON, &Calendar::OnRegister, this);
 	controls->Add(regi, 0, wxALIGN_CENTER_VERTICAL);
 
 	asynchs = new wxTextCtrl(this, wxID_ANY, "No asynchronous classes.", wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE | wxTE_READONLY | wxTE_DONTWRAP | wxTE_NO_VSCROLL | wxTE_RICH2);
@@ -93,6 +95,13 @@ void Calendar::setSchedule(int scheduleNum, int arrangementNum) {
 			}
 		}
 	}
+	if (schedChoice->GetSelection() != scheduleNum) {
+		schedChoice->SetSelection(scheduleNum);
+		wxArrayString arrangLabels;
+		for (int i = 0; i < schedules[schedChoice->GetSelection()].size(); i++) arrangLabels.Add("Arrangement " + std::to_string(i + 1));
+		arrangChoice->Set(arrangLabels);
+		arrangChoice->SetSelection(arrangementNum);
+	} else if (arrangChoice->GetSelection() != arrangementNum) arrangChoice->SetSelection(arrangementNum);
 }
 
 void Calendar::resetCal() {
@@ -126,4 +135,39 @@ int Calendar::convertTime(int time) {
 	hr -= 8;
 	int min = time % 100;
 	return ((hr * 4) + ((min + 10) / 15));
+}
+
+void Calendar::OnRegister(wxCommandEvent& event) {
+	wxString crns;
+	wxString actionList = "    Title                                                                         Action\n";
+	std::vector<Course> curr = schedules[0][0];
+	std::vector<Course> sched = schedules[schedChoice->GetSelection()][arrangChoice->GetSelection()];
+	
+	for (const Course& oldCls : curr) {
+		bool found = std::find(sched.begin(), sched.end(), oldCls) != sched.end();
+		actionList += "\n    " + oldCls.title;
+		actionList.append(81 - oldCls.title.length() * 2.1, ' ');
+		actionList += (found ? "None" : "Drop");
+
+	}
+	for (const Course& newCls : sched) {
+		if (std::find(curr.begin(), curr.end(), newCls) == curr.end()) {
+			crns += "\n    " + newCls.crn;
+			actionList += "\n    " + newCls.title;
+			actionList.append(68 - newCls.title.length() * 2.1, ' ');
+			actionList += "**Web Register**";
+		}
+	}
+	
+	
+	wxMessageDialog dialog(this, 
+		L"Follow these steps to register the selected schedule:\n\nVisit AppalNet Self-Service, click on the \"Student\" tab, navigate to the \"Registration\" drop-down menu, click \"Register for Classes\", select the correct semester, and switch to the \"Enter CRNs\" tab.\n\nAppalNet Self-Service \u27A1 Student \u27A1 Registration \u27A1 Register for Classes \u27A1 Semester \u27A1 Enter CRNs\n\nEnter these Course Registration Numbers (to add multiple, click \"+ Add Another CRN\"):\n" +
+		crns + "\n\nClick \"Add to Summary\". In the Summary, set the Action drop-down for each Title to these selections:\n\n" + actionList +
+		"\n\nEnsure each class you see above is in the Summary and all actions are correct, then click \"Submit\".\n\nMake sure that all classes were successfully registered. If they were not or you chose not to register this schedule, select \"Not Registered\" below. Otherwise, select \"I Registered It\"."
+		, "Register This Schedule", wxOK | wxCANCEL | wxICON_NONE);
+	dialog.SetOKCancelLabels("I Registered It", "Not Registered");
+	if (dialog.ShowModal() == wxID_OK) {
+		schedules[0][0] = sched;
+		setSchedule(0, 0);
+	}
 }

@@ -30,6 +30,7 @@ private:
 
 	void OnScheduleChange(wxCommandEvent& event);
 	void OnArrangementChange(wxCommandEvent& event);
+	void OnRegister(wxCommandEvent& event);
 
 	int convertTime(int time);
 
