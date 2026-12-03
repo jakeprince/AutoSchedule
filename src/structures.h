@@ -70,18 +70,28 @@ namespace std {
 	};
 }
 
-struct Prefs {
-	wxDateTime startTime;
-	wxDateTime endTime;
+struct Prefs
+{
+	int startTime;
+	int endTime;
 	wxArrayString bannedProfs;
-	wxString campus; // Either Boone, Hickory, or Online
-	bool modalities[3]; // 0: In-Person, 1: Hybrid, 2: Online
+	wxString campus; // MC - Boone, ONL - Online, HKY - Hickory
+    
+    /* Modalities:
+     01 - Face to Face
+     05 - Online Asynchronous
+     06 - Online Synchronous
+     09 - Hybrid Primarily Online
+     10 - Hybrid Primarily Face to Face */
+    bool modalities[11];
+    
 	bool days[5]; // 0: Monday, 1: Tuesday, 2: Wednesday, 3: Thursday, 4: Friday
 	int numClasses;
 	int minCredits;
 	int maxCredits;
 	std::vector<Course> classes; // Already registered classes
 };
+
 
 struct Settings {
 	bool ntfyEnabled;

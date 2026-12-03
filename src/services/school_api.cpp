@@ -66,11 +66,26 @@ static wxString NormalizeSubject(const wxString& subject)
     
     // Left side is what user might type
     // Right side is what banner needs
-    // Can add more as we find them
     static const std::map<wxString, wxString> aliases =
     {
         {"CS", "C S"},
         {"COMPSCI", "C S"},
+        {"AS", "A S"},
+        {"AT", "A T"},
+        {"CJ", "C J"},
+        {"CI", "C I"},
+        {"ES", "E S"},
+        {"GS", "G S"},
+        {"PA", "P A"},
+        {"PE", "P E"},
+        {"PH", "P H"},
+        {"PS", "P S"},
+        {"RC", "R C"},
+        {"RE", "R E"},
+        {"RM", "R M"},
+        {"SD", "S D"},
+        {"SW", "S W"},
+        {"US", "U S"},
     };
     
     

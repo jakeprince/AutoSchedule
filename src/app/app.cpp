@@ -70,10 +70,6 @@ void AutoSchedule::LoadConfig()
     {
         ntfyTopic = GenerateTopic();
     }
-    /*
-    As is the generated topic only saves on exit
-    So if there was an unexpected crash then next time app is opened a new topic would be generated
-    */
 }
 
 // Saving config variables on exit
