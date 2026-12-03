@@ -138,11 +138,18 @@ int Calendar::convertTime(int time) {
 }
 
 void Calendar::OnRegister(wxCommandEvent& event) {
+	if (schedChoice->GetSelection() == 0) { 
+		wxMessageBox("This schedule is already registered!", "Register This Schedule"); 
+		return;
+	}
 	wxString crns;
 	wxString actionList = "    Title                                                                         Action\n";
 	std::vector<Course> curr = schedules[0][0];
 	std::vector<Course> sched = schedules[schedChoice->GetSelection()][arrangChoice->GetSelection()];
-	
+	if (sched.empty()) { 
+		wxMessageBox("This schedule is empty!", "Register This Schedule"); 
+		return;
+	}
 	for (const Course& oldCls : curr) {
 		bool found = std::find(sched.begin(), sched.end(), oldCls) != sched.end();
 		actionList += "\n    " + oldCls.title;

@@ -74,7 +74,7 @@ private:
     // For testing
     std::vector<std::vector<std::vector<Course>>> schedules = { // Schedules
         { // Arrangements
-            {cs1440, mat2240} // Arrangement
+            {} // Arrangement
         } 
     };
 
