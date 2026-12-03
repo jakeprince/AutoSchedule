@@ -57,3 +57,15 @@ void from_json(const json& sectionJson, Course& section);
 //      resultOut - filled with the parsed result on success
 //      errorMessage - readable message on failure
 bool ParseSearchResult(const std::string& jsonText, SearchResult& resultOut, std::string& errorMessage);
+
+
+// Save File Stuff
+json MeetingToJson(const Meeting& m);
+Meeting MeetingFromJson(const json& j);
+
+json CourseToJson(const Course& c);
+Course CourseFromJson(const json& j);
+
+json ScheduleToJson(const std::vector<Course>& schedule);
+std::vector<Course> ScheduleFromJson(const json& j);
+
