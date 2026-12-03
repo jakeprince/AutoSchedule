@@ -10,7 +10,7 @@
 // Toggle Button for Enabled/Disabled Button
 #include <wx/tglbtn.h>
 
-Dashboard::Dashboard(Prefs& settings, std::vector<std::vector<std::vector<Course>>>& schedules, std::vector<std::pair<int, std::vector<Class>>>& priorities, Poller& poller, std::unordered_map<Class, Class>& linked) : wxFrame(NULL, wxID_ANY, "AutoSchedule"), poller(poller), linked(linked)
+Dashboard::Dashboard(Settings& s, Prefs& prefs, std::vector<std::vector<std::vector<Course>>>& schedules, std::vector<std::pair<int, std::vector<Class>>>& priorities, Poller& poller, std::unordered_map<Class, Class>& linked) : settings(s), wxFrame(NULL, wxID_ANY, "AutoSchedule"), poller(poller), linked(linked)
 {
     
     // File
@@ -49,7 +49,7 @@ Dashboard::Dashboard(Prefs& settings, std::vector<std::vector<std::vector<Course
     wxNotebook* inputPanel = new wxNotebook(parentPanel, wxID_ANY);
     Courses* courses = new Courses(inputPanel, priorities, poller, linked);
     inputPanel->AddPage(courses, "Course Priorities");
-    Preferences* preferences = new Preferences(inputPanel, settings);
+    Preferences* preferences = new Preferences(inputPanel, prefs);
     inputPanel->AddPage(preferences, "Schedule Preferences");
 
     
@@ -87,12 +87,12 @@ void Dashboard::OnSettings(wxCommandEvent& event)
     // User Pressed Notifications
     if (event.GetId() == ID_NotificationSettings)
     {
-        NotificationMenu dlg(this, wxGetApp().ntfyTopic, wxGetApp().ntfyEnabled);
+        NotificationMenu dlg(this, settings.ntfyTopic, settings.ntfyEnabled);
         
         // When user clicks OK to close dialog box,
         if (dlg.ShowModal() == wxID_OK)
         {
-            wxGetApp().ntfyEnabled = dlg.IsNtfyEnabled();
+            settings.ntfyEnabled = dlg.IsNtfyEnabled();
         }
     }
     

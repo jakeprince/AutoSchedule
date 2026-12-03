@@ -3,9 +3,30 @@
 
 #include "ntfy.h"
 #include "../app/app.h"
+#include <random>
+#include <string_view>
+#include <string>
 
-Ntfy::Ntfy(const wxString& baseUrl) : serverUrl(baseUrl)
+Ntfy::Ntfy(Settings& s, const wxString& baseUrl) : settings(s), serverUrl(baseUrl)
 {
+}
+
+
+// Generating topic name, 8 char long, random from alphabet
+wxString Ntfy::GenerateTopic()
+{
+    size_t length = 8;
+    const std::string_view alphabet = "abcdefghijklmnopqrstuvwxyz0123456789";
+    
+    std::random_device rando;
+    std::uniform_int_distribution<size_t> pick(0, alphabet.size() - 1);
+    
+    wxString topic;
+    for(size_t i = 0; i < length; ++i)
+    {
+        topic += alphabet[pick(rando)];
+    }
+    return topic;
 }
 
 void Ntfy::Send(const wxString& message)
@@ -17,7 +38,7 @@ void Ntfy::Send(const wxString& message)
 
 void Ntfy::Send(const NtfyMessage& msg)
 {
-    wxWebRequest req = wxWebSession::GetDefault().CreateRequest(this, serverUrl + wxGetApp().ntfyTopic);
+    wxWebRequest req = wxWebSession::GetDefault().CreateRequest(this, serverUrl + settings.ntfyTopic);
     
     if(!req.IsOk())
     {

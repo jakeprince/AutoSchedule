@@ -101,6 +101,6 @@ struct Prefs
 struct Settings {
 	bool ntfyEnabled;
 	wxString ntfyTopic;
-	size_t maxArrangements;
-	size_t maxSchedules;
+	int maxArrangements;
+	int maxSchedules;
 };

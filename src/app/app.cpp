@@ -1,33 +1,13 @@
 #include "app.h"
 #include "../logic/scheduling.h"
 #include <wx/config.h>
-#include <random>
-#include <string_view>
-#include <string>
+#include "../Notifications/ntfy.h"
 
 wxIMPLEMENT_APP(AutoSchedule);
 
-namespace
-{
-    // Generating topic name, 8 char long, random from alphabet
-    wxString GenerateTopic()
-    {
-        size_t length = 8;
-        const std::string_view alphabet = "abcdefghijklmnopqrstuvwxyz0123456789";
-    
-        std::random_device rando;
-        std::uniform_int_distribution<size_t> pick(0, alphabet.size() - 1);
-    
-        wxString topic;
-        for(size_t i = 0; i < length; ++i)
-        {
-            topic += alphabet[pick(rando)];
-        }
-        return topic;
-    }
-}
 
-bool AutoSchedule::OnInit() {
+bool AutoSchedule::OnInit()
+{
     LoadConfig();
     
     api = std::make_unique<SchoolApi>();
@@ -43,7 +23,7 @@ bool AutoSchedule::OnInit() {
     Bind(wxEVT_MENU, &AutoSchedule::RefreshTracker, this, 4);
     Bind(wxEVT_MENU, &AutoSchedule::TrackerAction, this, 5);
 
-    frame = new Dashboard(preferences, schedules, priorities, *poller, linked);
+    frame = new Dashboard(settings, preferences, schedules, priorities, *poller, linked);
     frame->Show(true);
     poller->Start();
     
@@ -60,13 +40,17 @@ void AutoSchedule::LoadConfig()
 {
     wxConfigBase* config = wxConfigBase::Get();
     
-    ntfyEnabled = config->ReadBool("ntfyEnabled", false);
-    ntfyTopic = config->Read("ntfyTopic");
+    // 50 is placeholder for when user has not entered a max schedules
+    settings.maxSchedules = config->ReadLong("maxSchedules", 50);
+    // 20 is placeholder for when user has not entered a max arrangements
+    settings.maxArrangements = config->ReadLong("maxArrangements", 20);
+    settings.ntfyEnabled = config->ReadBool("ntfyEnabled", false);
+    settings.ntfyTopic = config->Read("ntfyTopic");
     
     // No topic in config
-    if(ntfyTopic.empty())
+    if(settings.ntfyTopic.empty())
     {
-        ntfyTopic = GenerateTopic();
+        settings.ntfyTopic = Ntfy::GenerateTopic();
     }
 }
 
@@ -75,8 +59,10 @@ void AutoSchedule::SaveConfig()
 {
     wxConfigBase* config = wxConfigBase::Get();
     
-    config->Write("ntfyEnabled", ntfyEnabled);
-    config->Write("ntfyTopic", ntfyTopic);
+    config->Write("maxSchedules", settings.maxSchedules);
+    config->Write("maxArrangements", settings.maxArrangements);
+    config->Write("ntfyEnabled", settings.ntfyEnabled);
+    config->Write("ntfyTopic", settings.ntfyTopic);
     config->Flush();
 }
 
