@@ -17,9 +17,8 @@ public:
     virtual bool OnInit();
     virtual int OnExit();
     
-    bool ntfyEnabled = false;
-    wxString ntfyTopic;
 private:
+    Settings settings{};
     
     void LoadConfig();
     void SaveConfig();

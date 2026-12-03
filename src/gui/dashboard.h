@@ -15,7 +15,7 @@ class Tray;
 class Dashboard : public wxFrame
 {
 public:
-    Dashboard(Prefs& settings, std::vector<std::vector<std::vector<Course>>>& schedules, std::vector<std::pair<int, std::vector<Class>>>& priorities, Poller& poller, std::unordered_map<Class, Class>& linked);
+    Dashboard(Settings& settings, Prefs& prefs, std::vector<std::vector<std::vector<Course>>>& schedules, std::vector<std::pair<int, std::vector<Class>>>& priorities, Poller& poller, std::unordered_map<Class, Class>& linked);
     void UpdateCalendar(int deflt);
 
 private:
@@ -24,6 +24,8 @@ private:
     void OnAbout(wxCommandEvent& event);
     void OnClose(wxCloseEvent& event);
 
+    Settings& settings;
+    
     Tray* tray = nullptr;
     Calendar* calPanel;
     wxMenu* menuTracker;

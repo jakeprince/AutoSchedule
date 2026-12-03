@@ -10,6 +10,7 @@ Can add tags, priority, and more later
 
 #include <wx/wx.h>
 #include <wx/webrequest.h>
+#include "../structures.h"
 
 struct NtfyMessage
 {
@@ -22,12 +23,14 @@ class Ntfy : public wxEvtHandler
 {
 public:
     
-    explicit Ntfy(const wxString& baseUrl = "https://ntfy.sh/");
+    explicit Ntfy(Settings& settings, const wxString& baseUrl = "https://ntfy.sh/");
+    
+    static wxString GenerateTopic();
     
     void Send(const NtfyMessage& msg);
     void Send(const wxString& message);
     
 private:
-    
+    Settings& settings;
     wxString serverUrl;
 };
