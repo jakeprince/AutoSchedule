@@ -27,12 +27,12 @@ private:
     Dashboard* frame;
 
     // For testing, this will be created on demand
-    Course cs1440 = { "Computer Science I", "1440", "C S", "12345", "In-Person", "Rankine", "Boone", "101", 3, 24, 22, 2, true, {
+    Course cs1440 = { "COMPUTER SCIENCE I", "1440", "C S", "12345", "In-Person", "Rankine", "Boone", "101", 3, 24, 22, 2, true, {
         {0, 900, 950, "Anne Belk", "301D"},
         {2, 900, 1015, "Anne Belk", "311"},
         {4, 900, 950, "Anne Belk", "301D"}
     } };
-    Course mat2240 = { "Linear Algebra", "2240", "MAT", {
+    Course mat2240 = { "INTROD TO LINEAR ALG", "2240", "MAT", {
         {1, 1100, 1215, "Walker", "221"},
         {3, 1100, 1215, "Walker", "221"}
     } };
@@ -69,7 +69,11 @@ private:
     //} };
 
     // For testing
-    std::vector<std::vector<std::vector<Course>>> schedules;
+    std::vector<std::vector<std::vector<Course>>> schedules = { // Schedules
+        { // Arrangements
+            {cs1440, mat2240} // Arrangement
+        } 
+    };
 
     // This will be loaded from config when done
     Prefs preferences = {

@@ -5,7 +5,8 @@ Calendar::Calendar(wxWindow* parent, std::vector<std::vector<std::vector<Course>
 {
 	wxBoxSizer* controls = new wxBoxSizer(wxHORIZONTAL);
 	wxArrayString dropLabels;
-	for (int i = 0; i < schedules.size(); i++) dropLabels.Add("Schedule " + std::to_string(i + 1));
+	dropLabels.Add("Current Schedule");
+	for (int i = 1; i < schedules.size(); i++) dropLabels.Add("Schedule " + std::to_string(i));
 	schedChoice = new wxChoice(this, wxID_ANY, wxDefaultPosition, wxDefaultSize, dropLabels);
 	schedChoice->SetSelection(deflt);
 	schedChoice->Bind(wxEVT_CHOICE, &Calendar::OnScheduleChange, this);
@@ -61,7 +62,8 @@ void Calendar::loadSchedules(int deflt) {
 		return;
 	}
 	wxArrayString dropLabels;
-	for (int i = 0; i < schedules.size(); i++) dropLabels.Add("Schedule " + std::to_string(i + 1));
+	dropLabels.Add("Current Schedule");
+	for (int i = 1; i < schedules.size(); i++) dropLabels.Add("Schedule " + std::to_string(i));
 	schedChoice->Set(dropLabels);
 	schedChoice->SetSelection(deflt);
 	wxArrayString arrangLabels;

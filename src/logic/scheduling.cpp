@@ -66,7 +66,10 @@ void sectionArrangements(int classInd, const int& numClasses, const std::unorder
 	}
 	if (schedules.size() >= max) return;
 
-	for (Course section : sections.at(classes[classInd])) {
+
+	std::unordered_map<Class, std::vector<Course>>::const_iterator found = sections.find(classes[classInd]);
+	if (found == sections.end()) return;
+	for (Course section : found->second) {
 		if (noConflict(chosen, section)) {
 			chosen.push_back(section);
 			sectionArrangements(classInd + 1, numClasses, sections, classes, chosen, schedules, max);

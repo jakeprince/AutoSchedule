@@ -31,8 +31,12 @@ void Poller::OnTimer(wxTimerEvent&) {
 
 
 void Poller::PollNow() {
-	if (busy) return;
+	if (busy) {
+		pending = true;
+		return;
+	}
 	busy = true;
+	pending = false;
 
 	api.FetchSectionsForClasses(term, courses, 
 		[this](bool ok, const std::unordered_map<Class, std::vector<Course>>& sections) {
@@ -42,6 +46,13 @@ void Poller::PollNow() {
 }
 
 void Poller::OnReturn(bool ok, const std::unordered_map<Class, std::vector<Course>>& sections) {
+	busy = false;
+
+	if (pending) {
+		PollNow();
+		return;
+	}
+
 	if (ok) {
 		this->sections = sections;
 		wxQueueEvent(this, new wxCommandEvent(EVT_SECTIONS_UPDATED));
@@ -55,7 +66,18 @@ bool Poller::TurnedOn() {
 
 
 void Poller::searchClass(const wxString& name, std::function<void(bool ok, const Class& srch)> done, std::unordered_map<Class, Class>& linked) {
+	if (searching) {
+		done(false, Class());
+		return;
+	}
+	searching = true;
+
 	wxString sub, num;
 	SplitCourseInput(name, sub, num);
-	api.SearchClass(term, sub, num, done, linked);
+	searchApi.SearchClass(term, sub, num, 
+		[this, done](bool ok, const Class& srch) {
+			searching = false;
+			done(ok, srch);
+		}
+	, linked);
 }

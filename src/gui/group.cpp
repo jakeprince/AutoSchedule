@@ -23,6 +23,11 @@ Group::Group(wxWindow* parent, std::vector<std::pair<int, std::vector<Class>>>& 
 	}
 	add = new wxButton(sizer->GetStaticBox(), wxID_ANY, "Add", wxDefaultPosition, wxSize(50, 30));
 	add->Bind(wxEVT_BUTTON, &Group::OnAdd, this);
+	add->Bind(wxEVT_UPDATE_UI, 
+		[this](wxUpdateUIEvent& evt) {
+			evt.Enable(!this->poller.IsSearching());
+		}
+	);
 	sizer->Add(add, 0, wxALIGN_CENTER);
 	
 	SetSizer(sizer);

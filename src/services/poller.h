@@ -21,6 +21,7 @@ public:
 	bool TurnedOn();
 	int getTime();
 	void searchClass(const wxString& name, std::function<void(bool ok, const Class& srch)> done, std::unordered_map<Class, Class>& linked);
+	bool IsSearching() const { return searching; }
 
 private:
 	void OnTimer(wxTimerEvent&);
@@ -34,4 +35,7 @@ private:
 	bool busy = false;
 	wxString& term;
 	std::vector<Class>& courses;
+	SchoolApi searchApi;
+	bool searching = false;
+	bool pending = false;
 };

@@ -33,6 +33,11 @@ struct Course {
 
 	std::vector<Meeting> meetings = {};
 
+	bool operator==(const Course& other) const {
+		if (crn != "" && other.crn != "") return crn == other.crn;
+		else return (subject == other.subject) && (number == other.number) && (title == other.title);
+	}
+
 	Course() {}
 
 	Course(const wxString& title, const wxString& number, const wxString& subject, std::vector<Meeting> meetings = {}) :

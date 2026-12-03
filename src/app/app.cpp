@@ -27,8 +27,7 @@ namespace
     }
 }
 
-bool AutoSchedule::OnInit()
-{
+bool AutoSchedule::OnInit() {
     LoadConfig();
     
     api = std::make_unique<SchoolApi>();
@@ -51,8 +50,7 @@ bool AutoSchedule::OnInit()
     return true;
 }
 
-int AutoSchedule::OnExit()
-{
+int AutoSchedule::OnExit() {
     SaveConfig();
     return wxApp::OnExit();
 }
@@ -86,23 +84,23 @@ void AutoSchedule::SaveConfig()
     config->Flush();
 }
 
-void AutoSchedule::OnPreferences(wxCommandEvent&)
-{
+void AutoSchedule::OnPreferences(wxCommandEvent&) {
     poller->PollNow();
 }
 
-void AutoSchedule::OnPriorities(wxCommandEvent&)
-{
+void AutoSchedule::OnPriorities(wxCommandEvent&) {
     wanted = flatten(priorities, linked);
     poller->PollNow();
 }
+
 void AutoSchedule::OnSections(wxCommandEvent&) {
+    std::vector<std::vector<Course>> curr = std::move(schedules[0]);
     schedules = generateSchedules(availableSections, priorities, preferences, 999, 999, linked);
-    frame->UpdateCalendar(0);
+    schedules.insert(schedules.begin(), std::move(curr));
+    frame->UpdateCalendar(schedules.size() > 1 ? 1 : 0);
 }
 
-std::vector<Class> AutoSchedule::flatten(const std::vector<std::pair<int, std::vector<Class>>>& pre, const std::unordered_map<Class, Class>& linked)
-{
+std::vector<Class> AutoSchedule::flatten(const std::vector<std::pair<int, std::vector<Class>>>& pre, const std::unordered_map<Class, Class>& linked) {
     std::vector<Class> ret;
     for (const std::pair<int, std::vector<Class>>& group : pre)
     {
@@ -116,14 +114,10 @@ std::vector<Class> AutoSchedule::flatten(const std::vector<std::pair<int, std::v
     return ret;
 }
 
-void AutoSchedule::SwitchTracker(wxUpdateUIEvent& evt)
-{
-    if (poller->TurnedOn())
-    {
+void AutoSchedule::SwitchTracker(wxUpdateUIEvent& evt) {
+    if (poller->TurnedOn()) {
         evt.SetText("Pause");
-    }
-    else
-    {
+    } else {
         evt.SetText("Resume");
     }
 }
@@ -134,20 +128,15 @@ void AutoSchedule::TrackerTime(wxUpdateUIEvent& evt)
 
 }
 
-void AutoSchedule::RefreshTracker(wxCommandEvent&)
-{
+void AutoSchedule::RefreshTracker(wxCommandEvent&) {
     poller->PollNow();
 }
 
 
-void AutoSchedule::TrackerAction(wxCommandEvent&)
-{
-    if (poller->TurnedOn())
-    {
+void AutoSchedule::TrackerAction(wxCommandEvent&) {
+    if (poller->TurnedOn()) {
         poller->Stop();
-    }
-    else
-    {
+    } else {
         poller->Start();
     }
 }
