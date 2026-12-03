@@ -152,19 +152,18 @@ void from_json(const json& meetingTimeJson, Meeting& meeting)
 // sectionJson is the section object, and we fill in section
 void from_json(const json& sectionJson, Course& section)
 {
-    // Same format as above
     section.crn      = GetOr<std::string>(sectionJson, "courseReferenceNumber", "");
     section.subject  = GetOr<std::string>(sectionJson, "subject", "");
     section.number   = GetOr<std::string>(sectionJson, "courseNumber", "");
     section.modality = GetOr<std::string>(sectionJson, "instructionalMethodDescription", "");
+    section.section  = GetOr<std::string>(sectionJson, "sequenceNumber", "");
     
     section.title = GetOr<std::string>(sectionJson, "courseTitle", "");
     
-    // fallback type must match TypeValue - int
     section.maxEnrollment  = GetOr<int>(sectionJson, "maximumEnrollment", 0);
     section.enrollment     = GetOr<int>(sectionJson, "enrollment", 0);
     section.seatsAvailable = GetOr<int>(sectionJson, "seatsAvailable", 0);
-    // fallback type must match TypeValue - bool
+
     section.open = GetOr<bool>(sectionJson, "openSection", false);
     
     // credits seem to either be stored in creditHours or creditHourLow or creditHourHigh, this checks them in correct order
@@ -190,6 +189,22 @@ void from_json(const json& sectionJson, Course& section)
             auto meetingTimeField = meetingEntry.find("meetingTime");
             if (meetingTimeField != meetingEntry.end() && meetingTimeField->is_object())
             {
+                
+                wxString code = GetOr<std::string>(*meetingTimeField, "campus", "");
+                if (!code.empty())
+                {
+                    // first campus code seen
+                    if (section.campus.empty())
+                    {
+                        section.campus = code;
+                    }
+                    // In person beats online
+                    else if (section.campus == "ONL" && code != "ONL")
+                    {
+                        section.campus = code;
+                    }
+                }
+                
                 bool noStart = GetOr<std::string>(*meetingTimeField, "beginTime", "").empty();
                 bool noEnd = GetOr<std::string>(*meetingTimeField, "endTime", "").empty();
                 if (noStart && noEnd)
@@ -281,4 +296,108 @@ bool ParseSearchResult(const std::string& jsonText, SearchResult& resultOut, std
         errorMessage = exception.what();
         return false;
     }
+}
+
+
+// Save File Stuff
+static std::string ToStd(const wxString& s)
+{
+    return std::string(s.utf8_str().data());
+}
+
+static wxString FromStd(const std::string& s)
+{
+    return wxString::FromUTF8(s.c_str());
+}
+
+json MeetingToJson(const Meeting& m)
+{
+    return
+    {
+        {"day", m.day}, {"start", m.start}, {"end", m.end},
+        {"building", ToStd(m.building)}, {"room", ToStd(m.room)}
+    };
+}
+
+Meeting MeetingFromJson(const json& j)
+{
+    Meeting m{};
+    m.day = GetOr<int>(j, "day", 0);
+    m.start = GetOr<int>(j, "start", 0);
+    m.end = GetOr<int>(j, "end", 0);
+    m.building = FromStd(GetOr<std::string>(j, "building", ""));
+    m.room = FromStd(GetOr<std::string>(j, "room", ""));
+    return m;
+}
+
+json CourseToJson(const Course& c)
+{
+    json meetings = json::array();
+    for (const Meeting& m : c.meetings)
+    {
+        meetings.push_back(MeetingToJson(m));
+    }
+    
+    return
+    {
+        {"title", ToStd(c.title)}, {"number", ToStd(c.number)}, {"subject", ToStd(c.subject)},
+        {"crn", ToStd(c.crn)}, {"modality", ToStd(c.modality)}, {"instructor", ToStd(c.instructor)},
+        {"campus", ToStd(c.campus)}, {"section", ToStd(c.section)}, {"credits", c.credits},
+        {"maxEnrollment", c.maxEnrollment}, {"enrollment", c.enrollment}, {"seatsAvailable", c.seatsAvailable},
+        {"open", c.open}, {"meetings", meetings}
+    };
+}
+
+Course CourseFromJson(const json& j)
+{
+    Course c;
+    
+    //
+    c.title = FromStd(GetOr<std::string>(j, "title", ""));
+    c.number = FromStd(GetOr<std::string>(j, "number", ""));
+    c.subject = FromStd(GetOr<std::string>(j, "subject", ""));
+    c.crn = FromStd(GetOr<std::string>(j, "crn", ""));
+    c.modality = FromStd(GetOr<std::string>(j, "modality", ""));
+    c.instructor = FromStd(GetOr<std::string>(j, "instructor", ""));
+    c.campus = FromStd(GetOr<std::string>(j, "campus", ""));
+    c.section = FromStd(GetOr<std::string>(j, "section", ""));
+    
+    c.credits = GetOr<int>(j, "credits", -1);
+    c.maxEnrollment = GetOr<int>(j, "maxEnrollment", -1);
+    c.enrollment = GetOr<int>(j, "enrollment", -1);
+    c.seatsAvailable = GetOr<int>(j, "seatsAvailable", -1);
+    c.open = GetOr<bool>(j, "open", false);
+    
+    auto meetings = j.find("meetings");
+    if (meetings != j.end() && meetings->is_array())
+    {
+        for (const auto& m : *meetings)
+        {
+            c.meetings.push_back(MeetingFromJson(m));
+        }
+    }
+    return c;
+}
+
+json ScheduleToJson(const std::vector<Course>& schedule)
+{
+    json arr = json::array();
+    for (const Course& c : schedule)
+    {
+        arr.push_back(CourseToJson(c));
+    }
+    return arr;
+}
+
+std::vector<Course> ScheduleFromJson(const json& j)
+{
+    std::vector<Course> schedule;
+    if (j.is_array())
+    {
+        for (const auto& c : j)
+        {
+            schedule.push_back(CourseFromJson(c));
+        }
+    }
+    return schedule;
 }

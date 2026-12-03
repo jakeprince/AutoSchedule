@@ -23,6 +23,10 @@ private:
     void LoadConfig();
     void SaveConfig();
     
+    void LoadData();
+    void SaveData();
+    wxString DataFilePath() const;
+    
     Dashboard* frame;
 
     // For testing, this will be created on demand

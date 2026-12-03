@@ -1,7 +1,11 @@
+#include <wx/config.h>
+#include <wx/stdpaths.h>
+#include <wx/filename.h>
+#include <fstream>
 #include "app.h"
 #include "../logic/scheduling.h"
-#include <wx/config.h>
 #include "../Notifications/ntfy.h"
+#include "../services/parsing.h"
 
 wxIMPLEMENT_APP(AutoSchedule);
 
@@ -9,6 +13,7 @@ wxIMPLEMENT_APP(AutoSchedule);
 bool AutoSchedule::OnInit()
 {
     LoadConfig();
+    LoadData();
     
     api = std::make_unique<SchoolApi>();
     wanted = flatten(priorities, linked);
@@ -30,8 +35,10 @@ bool AutoSchedule::OnInit()
     return true;
 }
 
-int AutoSchedule::OnExit() {
+int AutoSchedule::OnExit()
+{
     SaveConfig();
+    SaveData();
     return wxApp::OnExit();
 }
 
@@ -64,6 +71,72 @@ void AutoSchedule::SaveConfig()
     config->Write("ntfyEnabled", settings.ntfyEnabled);
     config->Write("ntfyTopic", settings.ntfyTopic);
     config->Flush();
+}
+
+wxString AutoSchedule::DataFilePath() const
+{
+    wxString dir = wxStandardPaths::Get().GetUserDataDir();
+    if (!wxFileName::DirExists(dir))
+    {
+        wxFileName::Mkdir(dir, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL);
+    }
+    return wxFileName(dir, "data.json").GetFullPath();
+}
+
+// Saving certain data
+void AutoSchedule::SaveData()
+{
+    json root;
+    
+    if (!schedules.empty() && !schedules[0].empty())
+    {
+        root["schedule"] = ScheduleToJson(schedules[0][0]);
+    }
+    else
+    {
+        root["schedule"] = json::array();
+    }
+    
+    wxString path = DataFilePath();
+    std::ofstream out(std::string(path.utf8_str().data()));
+    if (!out)
+    {
+        wxLogDebug("SaveData: could not open %s for writing", path);
+        return;
+    }
+    out << root.dump(2);
+}
+
+// Loading certain data
+void AutoSchedule::LoadData()
+{
+    std::ifstream in(std::string(DataFilePath().utf8_str().data()));
+    
+    if (!in)
+    {
+        return;
+    }
+    
+    try
+    {
+        json root = json::parse(in);
+        auto it = root.find("schedule");
+        if (it != root.end())
+        {
+            std::vector<Course> loaded = ScheduleFromJson(*it);
+            if (!loaded.empty())
+            {
+                std::vector<std::vector<Course>> group;
+                group.push_back(std::move(loaded));
+                schedules.clear();
+                schedules.push_back(std::move(group));
+            }
+        }
+    }
+    catch (const std::exception& e)
+    {
+        wxLogDebug("LoadData: %s", e.what());
+    }
 }
 
 void AutoSchedule::OnPreferences(wxCommandEvent&) {
