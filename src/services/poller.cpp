@@ -66,14 +66,14 @@ bool Poller::TurnedOn() {
 
 
 void Poller::searchClass(const wxString& name, std::function<void(bool ok, const Class& srch)> done, std::unordered_map<Class, Class>& linked) {
-	if (searching) {
+	wxString sub, num;
+	
+	if (searching || !SplitCourseInput(name, sub, num)) {
 		done(false, Class());
 		return;
 	}
 	searching = true;
 
-	wxString sub, num;
-	SplitCourseInput(name, sub, num);
 	searchApi.SearchClass(term, sub, num, 
 		[this, done](bool ok, const Class& srch) {
 			searching = false;

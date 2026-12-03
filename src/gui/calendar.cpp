@@ -21,7 +21,7 @@ Calendar::Calendar(wxWindow* parent, std::vector<std::vector<std::vector<Course>
 	controls->Add(regi, 0, wxALIGN_CENTER_VERTICAL);
 
 	asynchs = new wxTextCtrl(this, wxID_ANY, "No asynchronous classes.", wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE | wxTE_READONLY | wxTE_DONTWRAP | wxTE_NO_VSCROLL | wxTE_RICH2);
-	asynchs->SetMinSize(wxSize(-1, FromDIP(30)));
+	asynchs->SetMinSize(wxSize(-1, FromDIP(40)));
 
 	view = new wxGrid(this, wxID_ANY);
 	view->CreateGrid(ROWS, 5);

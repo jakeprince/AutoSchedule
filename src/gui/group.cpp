@@ -50,13 +50,21 @@ void Group::OnAdd(wxCommandEvent& evt) {
 		[=](bool ok, const Class& srch) {
 			add->Enable();
 			if (ok) {
+				for (const std::pair<int, std::vector<Class>>& grp : priorities) {
+					for (const Class& cls : grp.second) {
+						if (srch == cls) {
+							wxMessageBox("You have already added this course to your priorities.", "Course Addition");
+							return;
+						}
+					}
+				}
 				priorities[ind].second.push_back(srch);
 				buttons.push_back(new wxButton(sizer->GetStaticBox(), wxID_ANY, srch.subject + " " + srch.number, wxDefaultPosition, wxSize(70, 50)));
 				sizer->Insert(sizer->GetItemCount() - 1, buttons.back(), 0);
 				FitInside();
 				this->Layout();
 				wxQueueEvent(this, new wxCommandEvent(EVT_PRIORITIES_UPDATED));
-			}
+			} else wxMessageBox("The course you entered is invalid or unavailable this semester.", "Course Addition");
 		}
 	, linked);
 }
