@@ -44,7 +44,7 @@ Dashboard::Dashboard(Settings& s, Prefs& prefs, std::vector<std::vector<std::vec
     // Panel Section
     wxPanel* parentPanel = new wxPanel(this);
 
-    calPanel = new Calendar(parentPanel, schedules);
+    calPanel = new Calendar(parentPanel, schedules, settings);
 
     wxNotebook* inputPanel = new wxNotebook(parentPanel, wxID_ANY);
     Courses* courses = new Courses(inputPanel, priorities, poller, linked);

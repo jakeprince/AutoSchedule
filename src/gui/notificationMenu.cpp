@@ -18,7 +18,7 @@ NotificationMenu::NotificationMenu(wxWindow* parent, const wxString& topic, bool
     ntfySizer->Add(new wxStaticText(ntfyPage, wxID_ANY, "Get Mobile Notifications via the ntfy app"), 0, wxALL, 10);
     ntfySizer->Add(new wxHyperlinkCtrl(ntfyPage, wxID_ANY, "Apple App Store", "https://apps.apple.com/us/app/ntfy/id1625396347"), 0, wxLEFT | wxRIGHT | wxBOTTOM, 10);
     ntfySizer->Add(new wxHyperlinkCtrl(ntfyPage, wxID_ANY, "Google Play Store", "https://play.google.com/store/apps/details?id=io.heckel.ntfy&pcampaignid=web_share"), 0, wxLEFT | wxRIGHT | wxBOTTOM, 10);
-    ntfySizer->Add(new wxStaticText(ntfyPage, wxID_ANY, wxString::Format("Once Downloaded:\n" "Open the App \n" "Tap + in Top Right Corner \n" "Add Your Topic Name \n" "Tap Subscribe \n \n" "Your Topic Name: %s \n \n", topic)), 0, wxALL, 10);
+    ntfySizer->Add(new wxStaticText(ntfyPage, wxID_ANY, wxString::Format("Once Downloaded:\n" " 1. Open the App \n" " 2. Tap + in Top Right Corner \n" " 3. Add Your Topic Name \n" " 4. Tap Subscribe \n \n" "Your Topic Name: %s \n \n", topic)), 0, wxALL, 10);
     
     ntfySizer->Add(new wxStaticText(ntfyPage, wxID_ANY, "Ntfy Notifications:\n" "(click to enable/disable)"), 0, wxALIGN_CENTER_HORIZONTAL, 10);
     

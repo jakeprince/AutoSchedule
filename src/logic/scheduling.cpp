@@ -16,19 +16,22 @@ std::vector<std::vector<std::vector<Course>>> generateSchedules(std::unordered_m
 
 	for (int i = minSum; i <= maxSum; i++) {
 		std::vector<std::vector<Class>> generated;
-		std::vector<std::vector<Course>> arrangements;
 		search(0, priorities.size(), 0, i, 1, 0, priorities, {}, generated);
-		for (std::vector<Class> sched : generated) {
+		
+		for (const std::vector<Class>& sched : generated) {
 			std::vector<Class> temp = sched;
+
 			for (const Class& cls : sched) {
-				if (linked.find(cls) != linked.end()) {
-					temp.push_back(linked.at(cls));
+				auto link = linked.find(cls);
+				if (link != linked.end()) {
+					temp.push_back(link->second);
 				}
 			}
-			sched = temp;
-			sectionArrangements(0, sched.size(), sections, sched, {}, arrangements, maxArrangements);
+
+			std::vector<std::vector<Course>> arrangements;
+			sectionArrangements(0, temp.size(), sections, temp, {}, arrangements, maxArrangements);
+			if (!arrangements.empty()) schedules.push_back(arrangements);
 		}
-		if (!arrangements.empty()) schedules.push_back(arrangements);
 		if (schedules.size() >= numSchedules) return schedules;
 	}
 

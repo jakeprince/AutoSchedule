@@ -96,18 +96,23 @@ Preferences::Preferences(wxWindow* parent, Prefs& initial) : wxScrolledWindow(pa
     wxBoxSizer* row2 = new wxBoxSizer(wxHORIZONTAL);
     
 	wxCheckBox* ftfBox = new wxCheckBox(this, wxID_ANY, "Face to Face  ");
+    ftfBox->SetValue(settings.modalities[1]);
 	row1->Add(ftfBox);
     
     wxCheckBox* onlineAsynchBox = new wxCheckBox(this, wxID_ANY, "Online - Asynchronous  ");
+    onlineAsynchBox->SetValue(settings.modalities[5]);
     row1->Add(onlineAsynchBox);
     
     wxCheckBox* onlineSynchBox = new wxCheckBox(this, wxID_ANY, "Online - Synchronous  ");
+    onlineSynchBox->SetValue(settings.modalities[6]);
     row1->Add(onlineSynchBox);
     
 	wxCheckBox* hybridOnlineBox = new wxCheckBox(this, wxID_ANY, "Hybrid Primarily Online  ");
+    hybridOnlineBox->SetValue(settings.modalities[9]);
 	row2->Add(hybridOnlineBox);
     
     wxCheckBox* hybridFTFBox = new wxCheckBox(this, wxID_ANY, "Hybrid Primarily Face to Face  ");
+    hybridFTFBox->SetValue(settings.modalities[10]);
     row2->Add(hybridFTFBox);
     
 	mode->Add(modeLabel, 0, wxALIGN_CENTER_HORIZONTAL);

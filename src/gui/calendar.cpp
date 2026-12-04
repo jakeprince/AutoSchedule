@@ -2,8 +2,9 @@
 #include <wx/choice.h>
 #include <wx/msgdlg.h>
 
-Calendar::Calendar(wxWindow* parent, std::vector<std::vector<std::vector<Course>>>& schedules, int deflt) : wxPanel(parent), schedules(schedules)
+Calendar::Calendar(wxWindow* parent, std::vector<std::vector<std::vector<Course>>>& schedules, Settings& settings, int deflt) : wxPanel(parent), schedules(schedules), settings(settings)
 {
+	ntfy = std::make_unique<Ntfy>(settings);
 	wxBoxSizer* controls = new wxBoxSizer(wxHORIZONTAL);
 	wxArrayString dropLabels;
 	dropLabels.Add("Current Schedule");
@@ -176,5 +177,12 @@ void Calendar::OnRegister(wxCommandEvent& event) {
 	if (dialog.ShowModal() == wxID_OK) {
 		schedules[0][0] = sched;
 		setSchedule(0, 0);
+
+		if (settings.ntfyEnabled) {
+			NtfyMessage msg;
+			msg.title = "Registration";
+			msg.message = "You registered a schedule!";
+			ntfy->Send(msg);
+		}
 	}
 }

@@ -8,6 +8,7 @@
 
 
 wxDECLARE_EVENT(EVT_PRIORITIES_UPDATED, wxCommandEvent);
+wxDECLARE_EVENT(EVT_GROUP_NUM_UPDATED, wxCommandEvent);
 
 class Group : public wxScrolledWindow
 {

@@ -20,6 +20,7 @@ bool AutoSchedule::OnInit()
     poller = std::make_unique<Poller>(600000, *api, preferences, wanted, availableSections, term);
 
     Bind(EVT_PREFERENCES_UPDATED, &AutoSchedule::OnPreferences, this);
+    Bind(EVT_GROUP_NUM_UPDATED, &AutoSchedule::OnSections, this);
     Bind(EVT_PRIORITIES_UPDATED, &AutoSchedule::OnPriorities, this);
     Bind(EVT_SECTIONS_UPDATED, &AutoSchedule::OnSections, this);
     // Need to make a master ID sheet and change this
@@ -47,10 +48,10 @@ void AutoSchedule::LoadConfig()
 {
     wxConfigBase* config = wxConfigBase::Get();
     
-    // 50 is placeholder for when user has not entered a max schedules
-    settings.maxSchedules = config->ReadLong("maxSchedules", 50);
-    // 20 is placeholder for when user has not entered a max arrangements
-    settings.maxArrangements = config->ReadLong("maxArrangements", 20);
+    // 100 is placeholder for when user has not entered a max schedules
+    settings.maxSchedules = config->ReadLong("maxSchedules", 100);
+    // 100 is placeholder for when user has not entered a max arrangements
+    settings.maxArrangements = config->ReadLong("maxArrangements", 100);
     settings.ntfyEnabled = config->ReadBool("ntfyEnabled", false);
     settings.ntfyTopic = config->Read("ntfyTopic");
     
@@ -58,6 +59,8 @@ void AutoSchedule::LoadConfig()
     if(settings.ntfyTopic.empty())
     {
         settings.ntfyTopic = Ntfy::GenerateTopic();
+        config->Write("ntfyTopic", settings.ntfyTopic);
+        config->Flush();
     }
 }
 
@@ -69,7 +72,6 @@ void AutoSchedule::SaveConfig()
     config->Write("maxSchedules", settings.maxSchedules);
     config->Write("maxArrangements", settings.maxArrangements);
     config->Write("ntfyEnabled", settings.ntfyEnabled);
-    config->Write("ntfyTopic", settings.ntfyTopic);
     config->Flush();
 }
 
@@ -150,7 +152,7 @@ void AutoSchedule::OnPriorities(wxCommandEvent&) {
 
 void AutoSchedule::OnSections(wxCommandEvent&) {
     std::vector<std::vector<Course>> curr = std::move(schedules[0]);
-    schedules = generateSchedules(availableSections, priorities, preferences, 999, 999, linked);
+    schedules = generateSchedules(availableSections, priorities, preferences, settings.maxSchedules, settings.maxArrangements, linked);
     schedules.insert(schedules.begin(), std::move(curr));
     frame->UpdateCalendar(schedules.size() > 1 ? 1 : 0);
 }
